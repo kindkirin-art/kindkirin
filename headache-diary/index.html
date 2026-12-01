@@ -130,19 +130,6 @@
     <button id="next" aria-label="다음 날">›</button>
   </div>
 
-  <!-- 하루 부담 (에너지 수지) -->
-  <section class="card">
-    <div class="label">하루 부담 <small>에너지 수지 · 0~3점</small></div>
-    <p class="hint">수면 질, 업무·고객 응대 강도, 끼니, 운동을 모두 떠올려 오늘 하루가 얼마나 무거웠는지 골라 주세요.</p>
-    <div class="seg c4 load" id="load">
-      <button data-v="0">0 가벼움</button>
-      <button data-v="1">1 보통</button>
-      <button data-v="2">2 무거움</button>
-      <button data-v="3">3 버거움</button>
-    </div>
-    <p class="hint" id="loadSum" style="margin:8px 0 0"></p>
-  </section>
-
   <!-- 두통 여부 -->
   <section class="card">
     <div class="label">두통 여부</div>
@@ -186,6 +173,19 @@
   <section class="card checks2">
     <label class="check"><input type="checkbox" id="exercise"> 운동</label>
     <label class="check"><input type="checkbox" id="masturb"> 성행위</label>
+  </section>
+
+  <!-- 하루 부담 (에너지 수지) -->
+  <section class="card">
+    <div class="label">하루 부담 <small>에너지 수지 · 0~3점</small></div>
+    <p class="hint">수면 질, 업무·고객 응대 강도, 끼니, 운동을 모두 떠올려 오늘 하루가 얼마나 무거웠는지 골라 주세요.</p>
+    <div class="seg c4 load" id="load">
+      <button data-v="0">0 가벼움</button>
+      <button data-v="1">1 보통</button>
+      <button data-v="2">2 무거움</button>
+      <button data-v="3">3 버거움</button>
+    </div>
+    <p class="hint" id="loadSum" style="margin:8px 0 0"></p>
   </section>
 
   <div class="status" id="status"></div>
@@ -521,7 +521,7 @@
         '<p class="an-note" style="margin:6px 0 0">하루 부담(0~3)을 직전 3일·5일 동안 더한 평균이에요. 3일은 최대 9점, 5일은 최대 15점. 괄호는 비교한 횟수예요.</p>';
     } else {
       h += '<div class="an-sub">두통 직전 누적 부담 (에너지 수지)</div>' +
-        '<p class="an-note" style="margin:0">맨 위 "하루 부담"을 매일 기록하면, 두통 직전 3~5일 누적 점수를 평소와 비교해 보여드려요.</p>';
+        '<p class="an-note" style="margin:0">"하루 부담"을 매일 기록하면, 두통 직전 3~5일 누적 점수를 평소와 비교해 보여드려요.</p>';
     }
 
     h += '<div class="an-sub">의심되는 유발 인자</div>';
