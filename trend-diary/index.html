@@ -168,13 +168,6 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
   <div class="form">
     <div class="q">
-      <div class="label">오늘 마음</div>
-      <div class="seg" id="mood" data-field="mood">
-        <button type="button" data-v="4">편안</button><button type="button" data-v="3">보통</button><button type="button" data-v="2">불안</button><button type="button" data-v="1">힘듦</button>
-      </div>
-    </div>
-
-    <div class="q">
       <div class="label">포모 강도</div>
       <div class="seg" id="fomo" data-field="fomo">
         <button type="button" data-v="0">없음</button><button type="button" data-v="1">약함</button><button type="button" data-v="2">보통</button><button type="button" data-v="3">강함</button>
@@ -245,7 +238,6 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
 <script>
 (function () {
-  var MOOD = { 1: "힘듦", 2: "불안", 3: "보통", 4: "편안", 5: "평온" };
   var FOMO = ["없음", "약함", "보통", "강함", "극심"];
   var ASSETS = [
     { k: "tqqq", name: "TQQQ", c: "var(--tqqq)", outLabel: "SGOV 대기",
@@ -299,7 +291,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     var pos = Object.assign({}, DEFAULT_POS), best = null;
     entries.forEach(function (e, d) { if (d < date && (!best || d > best)) best = d; });
     if (best && entries.get(best).pos) pos = Object.assign(pos, entries.get(best).pos);
-    return { mood: null, fomo: null, pos: pos, rule: null, urge: null, memo: "" };
+    return { fomo: null, pos: pos, rule: null, urge: null, memo: "" };
   }
   function loadForm() {
     var e = entries.get(cur);
@@ -330,7 +322,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     $("dateLabel").innerHTML = (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WD[d.getDay()] + ")<small>" +
       (ago === 0 ? "오늘" : ago === 1 ? "어제" : ago + "일 전") + (entries.has(cur) ? " · 기록함" : " · 아직 기록 없음") + "</small>";
     $("next").disabled = cur >= today;
-    press($("mood"), form.mood); press($("fomo"), form.fomo);
+    press($("fomo"), form.fomo);
     press($("rule"), form.rule); press($("urge"), form.urge);
     if (document.activeElement !== $("memo")) $("memo").value = form.memo || "";
     var anyOut = false;
@@ -358,7 +350,6 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
   function summary(e) {
     var parts = [];
-    if (e.mood) parts.push(MOOD[e.mood]);
     if (e.fomo != null) parts.push("포모 " + FOMO[e.fomo]);
     if (e.feelings && e.feelings.length) parts.push(e.feelings.join(" "));
     if (e.rule === "broke") parts.push("규칙 어김");
@@ -434,17 +425,15 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
     // 2) 어긴 날 vs 지킨 날
     if (broke.length && broke.length < ruled.length) {
-      var g = { b: { f: [], hard: [], buy: [], sell: [], w: [] }, k: { f: [], hard: [], buy: [], sell: [], w: [] } };
+      var g = { b: { f: [], buy: [], sell: [], w: [] }, k: { f: [], buy: [], sell: [], w: [] } };
       ruled.forEach(function (d) {
         var e = entries.get(d), x = e.rule === "broke" ? g.b : g.k;
         if (e.fomo != null) x.f.push(e.fomo);
-        if (e.mood) x.hard.push(e.mood <= 2 ? 1 : 0);
         if (e.urge) { x.buy.push(e.urge === "buy" ? 1 : 0); x.sell.push(e.urge === "sell" ? 1 : 0); }
         x.w.push(wait[d]);
       });
       h += "<div class='an-sub'>규칙 어긴 날의 공통점</div><table class='an-table'><tr><th></th><th>어긴 날</th><th>지킨 날</th></tr>" +
         "<tr><td>평균 포모</td><td>" + f1(avg(g.b.f)) + "</td><td>" + f1(avg(g.k.f)) + "</td></tr>" +
-        "<tr><td>마음 힘듦·불안</td><td>" + rate(g.b.hard) + "</td><td>" + rate(g.k.hard) + "</td></tr>" +
         "<tr><td>사고 싶었다</td><td>" + rate(g.b.buy) + "</td><td>" + rate(g.k.buy) + "</td></tr>" +
         "<tr><td>팔고 싶었다</td><td>" + rate(g.b.sell) + "</td><td>" + rate(g.k.sell) + "</td></tr>" +
         "<tr><td>평균 대기 일수</td><td>" + f1(avg(g.b.w)) + "</td><td>" + f1(avg(g.k.w)) + "</td></tr></table>";
@@ -456,7 +445,6 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
       var sig = [
         { n: "포모 보통 이상", k: function (e) { return e.fomo != null; }, on: function (e) { return e.fomo >= 2; } },
         { n: "포모 강함", k: function (e) { return e.fomo != null; }, on: function (e) { return e.fomo >= 3; } },
-        { n: "마음 힘듦·불안", k: function (e) { return !!e.mood; }, on: function (e) { return e.mood <= 2; } },
         { n: "사고 싶었다", k: function (e) { return !!e.urge; }, on: function (e) { return e.urge === "buy"; } },
         { n: "팔고 싶었다", k: function (e) { return !!e.urge; }, on: function (e) { return e.urge === "sell"; } },
         { n: "TQQQ 대기 중", k: function () { return true; }, on: function (e) { return (e.pos || {}).tqqq === "out"; } },
@@ -535,7 +523,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     if (!dates.length) {
       var p = document.createElement("p"); p.className = "empty";
       p.textContent = failed ? "기록을 불러오지 못했습니다." : loaded
-        ? "아직 기록이 없습니다. 위에서 오늘 마음을 한 번 누르면 첫 기록이 저장됩니다."
+        ? "아직 기록이 없습니다. 위에서 포모 강도를 한 번 누르면 첫 기록이 저장됩니다."
         : "기록을 불러오는 중입니다.";
       log.appendChild(p); return;
     }
@@ -589,7 +577,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   document.querySelectorAll(".seg[data-field]").forEach(function (box) {
     box.addEventListener("click", function (ev) {
       var b = ev.target.closest("button"); if (!b) return;
-      var f = box.dataset.field, v = (f === "mood" || f === "fomo") ? +b.dataset.v : b.dataset.v;
+      var f = box.dataset.field, v = f === "fomo" ? +b.dataset.v : b.dataset.v;
       form[f] = form[f] === v ? null : v; changed();
     });
   });
@@ -665,10 +653,10 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     if (timer) saveNow();
     var POS = { "in": "보유", out: "매도" }, RULE = { kept: "지켰다", broke: "어겼다" }, URGE = { none: "없었다", buy: "사고 싶었다", sell: "팔고 싶었다" };
     function cell(v) { v = v == null ? "" : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var rows = [["날짜", "마음점수", "마음", "포모점수", "포모", "TQQQ", "비트코인", "금", "규칙", "충동", "메모"]];
+    var rows = [["날짜", "포모점수", "포모", "TQQQ", "비트코인", "금", "규칙", "충동", "메모"]];
     Array.from(entries.keys()).sort().forEach(function (d) {
       var e = entries.get(d), p = e.pos || {};
-      rows.push([d, e.mood, MOOD[e.mood], e.fomo, FOMO[e.fomo], POS[p.tqqq], POS[p.btc], POS[p.gold], RULE[e.rule], URGE[e.urge], e.memo]);
+      rows.push([d, e.fomo, FOMO[e.fomo], POS[p.tqqq], POS[p.btc], POS[p.gold], RULE[e.rule], URGE[e.urge], e.memo]);
     });
     download("\ufeff" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n", "text/csv;charset=utf-8", "trend-diary-" + today + ".csv");
     $("bakMsg").textContent = entries.size + "일치 기록을 CSV로 내보냈습니다.";
