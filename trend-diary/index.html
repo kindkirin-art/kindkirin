@@ -168,13 +168,6 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
   <div class="form">
     <div class="q">
-      <div class="label">포모 강도</div>
-      <div class="seg" id="fomo" data-field="fomo">
-        <button type="button" data-v="0">없음</button><button type="button" data-v="1">약함</button><button type="button" data-v="2">보통</button><button type="button" data-v="3">강함</button>
-      </div>
-    </div>
-
-    <div class="q">
       <div class="label">포지션 <span>어제 상태가 그대로 채워집니다</span></div>
       <div class="pos" id="pos"></div>
     </div>
@@ -192,9 +185,9 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     </div>
 
     <div class="q">
-      <div class="label">규칙 밖 충동</div>
-      <div class="seg" id="urge" data-field="urge">
-        <button type="button" data-v="none">없었다</button><button type="button" data-v="buy">사고 싶었다</button><button type="button" data-v="sell">팔고 싶었다</button>
+      <div class="label">포모 강도</div>
+      <div class="seg" id="fomo" data-field="fomo">
+        <button type="button" data-v="0">없음</button><button type="button" data-v="1">약함</button><button type="button" data-v="2">보통</button><button type="button" data-v="3">강함</button>
       </div>
     </div>
 
@@ -291,7 +284,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     var pos = Object.assign({}, DEFAULT_POS), best = null;
     entries.forEach(function (e, d) { if (d < date && (!best || d > best)) best = d; });
     if (best && entries.get(best).pos) pos = Object.assign(pos, entries.get(best).pos);
-    return { fomo: null, pos: pos, rule: null, urge: null, memo: "" };
+    return { fomo: null, pos: pos, rule: null, memo: "" };
   }
   function loadForm() {
     var e = entries.get(cur);
@@ -323,7 +316,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
       (ago === 0 ? "오늘" : ago === 1 ? "어제" : ago + "일 전") + (entries.has(cur) ? " · 기록함" : " · 아직 기록 없음") + "</small>";
     $("next").disabled = cur >= today;
     press($("fomo"), form.fomo);
-    press($("rule"), form.rule); press($("urge"), form.urge);
+    press($("rule"), form.rule);
     if (document.activeElement !== $("memo")) $("memo").value = form.memo || "";
     var anyOut = false;
     ASSETS.forEach(function (a) {
@@ -338,7 +331,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     });
     var r = $("remind");
     r.hidden = !anyOut;
-    var loud = (form.fomo || 0) >= 3 || form.urge === "buy";
+    var loud = (form.fomo || 0) >= 3;
     r.classList.toggle("loud", loud);
     $("remindSub").textContent = loud
       ? "지금 사면 규칙을 버리는 것입니다. 추세가 돌아오면 규칙이 다시 사 줍니다. 그 사이 놓치는 구간은 큰 하락을 피한 값입니다."
@@ -353,8 +346,6 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     if (e.fomo != null) parts.push("포모 " + FOMO[e.fomo]);
     if (e.feelings && e.feelings.length) parts.push(e.feelings.join(" "));
     if (e.rule === "broke") parts.push("규칙 어김");
-    if (e.urge === "buy") parts.push("사고 싶었다");
-    if (e.urge === "sell") parts.push("팔고 싶었다");
     return parts.join(" · ") || "기록";
   }
 
@@ -408,34 +399,30 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
     // 1) 포모가 커지는 때: 대기 기간별 평균 포모
     var buckets = [["보유 중", 0, 0], ["대기 1~7일", 1, 7], ["대기 8~30일", 8, 30], ["대기 31일+", 31, 1e9]];
-    h += "<div class='an-sub'>대기 기간별 포모</div><table class='an-table'><tr><th></th><th>기록</th><th>평균 포모</th><th>사고 싶었던 날</th></tr>";
+    h += "<div class='an-sub'>대기 기간별 포모</div><table class='an-table'><tr><th></th><th>기록</th><th>평균 포모</th></tr>";
     buckets.forEach(function (b) {
-      var fs = [], buy = [], n = 0;
+      var fs = [], n = 0;
       all.forEach(function (d) {
         var w = wait[d], e = entries.get(d);
         if (w < b[1] || w > b[2]) return;
         n++;
         if (e.fomo != null) fs.push(e.fomo);
-        if (e.urge) buy.push(e.urge === "buy" ? 1 : 0);
       });
       bstats.push({ name: b[0], n: fs.length, f: avg(fs) });
-      h += "<tr><td>" + b[0] + "</td><td>" + (n ? n + "일" : "-") + "</td><td>" + f1(avg(fs)) + "</td><td>" + rate(buy) + "</td></tr>";
+      h += "<tr><td>" + b[0] + "</td><td>" + (n ? n + "일" : "-") + "</td><td>" + f1(avg(fs)) + "</td></tr>";
     });
     h += "</table><p class='muted'>포모는 0 없음 ~ 3 강함. 대기가 길어질수록 숫자가 커지면 그 구간이 가장 조심할 때입니다.</p>";
 
     // 2) 어긴 날 vs 지킨 날
     if (broke.length && broke.length < ruled.length) {
-      var g = { b: { f: [], buy: [], sell: [], w: [] }, k: { f: [], buy: [], sell: [], w: [] } };
+      var g = { b: { f: [], w: [] }, k: { f: [], w: [] } };
       ruled.forEach(function (d) {
         var e = entries.get(d), x = e.rule === "broke" ? g.b : g.k;
         if (e.fomo != null) x.f.push(e.fomo);
-        if (e.urge) { x.buy.push(e.urge === "buy" ? 1 : 0); x.sell.push(e.urge === "sell" ? 1 : 0); }
         x.w.push(wait[d]);
       });
       h += "<div class='an-sub'>규칙 어긴 날의 공통점</div><table class='an-table'><tr><th></th><th>어긴 날</th><th>지킨 날</th></tr>" +
         "<tr><td>평균 포모</td><td>" + f1(avg(g.b.f)) + "</td><td>" + f1(avg(g.k.f)) + "</td></tr>" +
-        "<tr><td>사고 싶었다</td><td>" + rate(g.b.buy) + "</td><td>" + rate(g.k.buy) + "</td></tr>" +
-        "<tr><td>팔고 싶었다</td><td>" + rate(g.b.sell) + "</td><td>" + rate(g.k.sell) + "</td></tr>" +
         "<tr><td>평균 대기 일수</td><td>" + f1(avg(g.b.w)) + "</td><td>" + f1(avg(g.k.w)) + "</td></tr></table>";
     }
 
@@ -445,8 +432,6 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
       var sig = [
         { n: "포모 보통 이상", k: function (e) { return e.fomo != null; }, on: function (e) { return e.fomo >= 2; } },
         { n: "포모 강함", k: function (e) { return e.fomo != null; }, on: function (e) { return e.fomo >= 3; } },
-        { n: "사고 싶었다", k: function (e) { return !!e.urge; }, on: function (e) { return e.urge === "buy"; } },
-        { n: "팔고 싶었다", k: function (e) { return !!e.urge; }, on: function (e) { return e.urge === "sell"; } },
         { n: "TQQQ 대기 중", k: function () { return true; }, on: function (e) { return (e.pos || {}).tqqq === "out"; } },
         { n: "비트코인 대기 중", k: function () { return true; }, on: function (e) { return (e.pos || {}).btc === "out"; } },
         { n: "대기 30일 넘음", k: function () { return true; }, on: function (e, d) { return wait[d] > 30; } },
@@ -523,7 +508,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     if (!dates.length) {
       var p = document.createElement("p"); p.className = "empty";
       p.textContent = failed ? "기록을 불러오지 못했습니다." : loaded
-        ? "아직 기록이 없습니다. 위에서 포모 강도를 한 번 누르면 첫 기록이 저장됩니다."
+        ? "아직 기록이 없습니다. 위에서 포모 강도나 규칙을 한 번 누르면 첫 기록이 저장됩니다."
         : "기록을 불러오는 중입니다.";
       log.appendChild(p); return;
     }
@@ -651,12 +636,12 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   renderBakInfo();
   $("csv").addEventListener("click", function () {
     if (timer) saveNow();
-    var POS = { "in": "보유", out: "매도" }, RULE = { kept: "지켰다", broke: "어겼다" }, URGE = { none: "없었다", buy: "사고 싶었다", sell: "팔고 싶었다" };
+    var POS = { "in": "보유", out: "매도" }, RULE = { kept: "지켰다", broke: "어겼다" };
     function cell(v) { v = v == null ? "" : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var rows = [["날짜", "포모점수", "포모", "TQQQ", "비트코인", "금", "규칙", "충동", "메모"]];
+    var rows = [["날짜", "포모점수", "포모", "TQQQ", "비트코인", "금", "규칙", "메모"]];
     Array.from(entries.keys()).sort().forEach(function (d) {
       var e = entries.get(d), p = e.pos || {};
-      rows.push([d, e.fomo, FOMO[e.fomo], POS[p.tqqq], POS[p.btc], POS[p.gold], RULE[e.rule], URGE[e.urge], e.memo]);
+      rows.push([d, e.fomo, FOMO[e.fomo], POS[p.tqqq], POS[p.btc], POS[p.gold], RULE[e.rule], e.memo]);
     });
     download("\ufeff" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n", "text/csv;charset=utf-8", "trend-diary-" + today + ".csv");
     $("bakMsg").textContent = entries.size + "일치 기록을 CSV로 내보냈습니다.";
