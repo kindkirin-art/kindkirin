@@ -210,8 +210,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     <button type="button" class="more" id="logMore" hidden></button>
   </section>
 
-  <section aria-labelledby="an-h">
-    <h2 id="an-h">규칙 흔들림 분석</h2>
+  <section aria-label="규칙 흔들림 분석">
     <div id="analysis"></div>
   </section>
 
@@ -397,21 +396,17 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     function f1(v) { return v == null ? "-" : (Math.round(v * 10) / 10).toString(); }
     function rate(arr) { return arr.length ? pct(avg(arr)) : "-"; }
 
-    // 1) 포모가 커지는 때: 대기 기간별 평균 포모
+    // 1) 포모가 커지는 때: 대기 기간별 평균 포모 (표는 보여 주지 않고 요약 한 줄에만 씀)
     var buckets = [["보유 중", 0, 0], ["대기 1~7일", 1, 7], ["대기 8~30일", 8, 30], ["대기 31일+", 31, 1e9]];
-    h += "<div class='an-sub'>대기 기간별 포모</div><table class='an-table'><tr><th></th><th>기록</th><th>평균 포모</th></tr>";
     buckets.forEach(function (b) {
-      var fs = [], n = 0;
+      var fs = [];
       all.forEach(function (d) {
         var w = wait[d], e = entries.get(d);
         if (w < b[1] || w > b[2]) return;
-        n++;
         if (e.fomo != null) fs.push(e.fomo);
       });
       bstats.push({ name: b[0], n: fs.length, f: avg(fs) });
-      h += "<tr><td>" + b[0] + "</td><td>" + (n ? n + "일" : "-") + "</td><td>" + f1(avg(fs)) + "</td></tr>";
     });
-    h += "</table><p class='muted'>포모는 0 없음 ~ 3 강함. 대기가 길어질수록 숫자가 커지면 그 구간이 가장 조심할 때입니다.</p>";
 
     // 2) 어긴 날 vs 지킨 날
     if (broke.length && broke.length < ruled.length) {
