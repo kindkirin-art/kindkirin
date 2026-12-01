@@ -50,7 +50,6 @@
   .seg.load button[data-v="3"].on { background: var(--bad); border-color: var(--bad); }
   .hint { font-size: 13px; color: var(--muted); margin: -4px 0 10px; line-height: 1.45; }
   .hint b { color: var(--text); }
-  .seg.c10 { grid-template-columns: repeat(5, 1fr); }
   .seg button {
     height: 46px; border-radius: 10px; border: 1px solid var(--line);
     background: var(--card); color: var(--text); font-size: 15px; font-family: inherit;
@@ -61,6 +60,7 @@
   .seg.headache button[data-v="2"].on { background: var(--bad); border-color: var(--bad); }
   .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; }
   .check input { width: 24px; height: 24px; accent-color: var(--accent); }
+  .checks2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .check.disabled { opacity: .4; }
   .sub { margin-top: 10px; padding-top: 6px; border-top: 1px dashed var(--line); }
   .stepper { display: flex; align-items: center; gap: 10px; }
@@ -143,9 +143,9 @@
     <p class="hint" id="loadSum" style="margin:8px 0 0"></p>
   </section>
 
-  <!-- 1. 두통여부 -->
+  <!-- 두통 여부 -->
   <section class="card">
-    <div class="label">1. 두통 여부</div>
+    <div class="label">두통 여부</div>
     <div class="seg c3 headache" id="headache">
       <button data-v="0">0 없음</button>
       <button data-v="1">1 조금</button>
@@ -164,9 +164,9 @@
     </div>
   </section>
 
-  <!-- 2. 수면시간 -->
+  <!-- 수면 시간 -->
   <section class="card">
-    <div class="label">2. 수면 시간 <small>시간</small></div>
+    <div class="label">수면 시간 <small>시간</small></div>
     <div class="stepper">
       <button id="sleepMinus" aria-label="30분 줄이기">−</button>
       <input type="number" id="sleep" inputmode="decimal" step="0.5" min="0" max="24" placeholder="-">
@@ -174,28 +174,18 @@
     </div>
   </section>
 
-  <!-- 3~5. 식사 -->
+  <!-- 식사 -->
   <section class="card">
-    <div class="label">3~5. 식사</div>
-    <label class="meal"><span>3. 아침</span><input type="text" id="breakfast" placeholder="예) 토스트, 커피"></label>
-    <label class="meal"><span>4. 점심</span><input type="text" id="lunch" placeholder="예) 김치찌개"></label>
-    <label class="meal"><span>5. 저녁</span><input type="text" id="dinner" placeholder="예) 닭가슴살 샐러드"></label>
+    <div class="label">식사</div>
+    <label class="meal"><span>아침</span><input type="text" id="breakfast" placeholder="예) 토스트, 커피"></label>
+    <label class="meal"><span>점심</span><input type="text" id="lunch" placeholder="예) 김치찌개"></label>
+    <label class="meal"><span>저녁</span><input type="text" id="dinner" placeholder="예) 닭가슴살 샐러드"></label>
   </section>
 
-  <!-- 6. 스트레스 -->
-  <section class="card">
-    <div class="label">6. 스트레스 정도 <small>1 낮음 · 10 높음</small></div>
-    <div class="seg c10" id="stress"></div>
-  </section>
-
-  <!-- 7. 운동 -->
-  <section class="card">
-    <label class="check"><input type="checkbox" id="exercise"> 7. 운동함</label>
-  </section>
-
-  <!-- 8. 자위 -->
-  <section class="card">
-    <label class="check"><input type="checkbox" id="masturb"> 8. 자위함</label>
+  <!-- 운동 · 성행위 -->
+  <section class="card checks2">
+    <label class="check"><input type="checkbox" id="exercise"> 운동</label>
+    <label class="check"><input type="checkbox" id="masturb"> 성행위</label>
   </section>
 
   <div class="status" id="status"></div>
@@ -247,12 +237,6 @@
   let db = load();
   let cur = ymd(new Date());
 
-  // 스트레스 버튼 1~10 생성
-  for (let i = 1; i <= 10; i++) {
-    const b = document.createElement('button');
-    b.dataset.v = i; b.textContent = i;
-    $('stress').appendChild(b);
-  }
 
   function entry() { return db[cur] || {}; }
 
@@ -265,7 +249,6 @@
     $('next').style.opacity = cur >= today ? .3 : 1;
 
     setSeg('headache', e.headache);
-    setSeg('stress', e.stress);
     setSeg('load', e.load);
     renderLoadSum();
     const hasHeadache = e.headache === 1 || e.headache === 2;
@@ -353,9 +336,8 @@
       if (e.tylenol) parts.push('타이레놀');
       if (e.rxMed) parts.push('처방약');
       if (e.sleep !== '' && e.sleep != null) parts.push('수면 ' + e.sleep + 'h');
-      if (e.stress) parts.push('스트레스 ' + e.stress);
       if (e.exercise) parts.push('운동');
-      if (e.masturb) parts.push('자위');
+      if (e.masturb) parts.push('성행위');
       li.innerHTML = '<span class="dot h' + (e.headache ?? '') + '"></span><span class="d"></span><span class="m"></span>';
       li.querySelector('.d').textContent = label(k);
       li.querySelector('.m').textContent = parts.join(' · ') || '-';
@@ -403,12 +385,11 @@
     // 1) 두통 시작 1~3일 전 vs 그 외 날
     const pre = {};
     Object.keys(onset).forEach((k) => { [1, 2, 3].forEach((n) => { pre[addDays(k, -n)] = true; }); });
-    const grp = { pre: { sl: [], st: [], ex: [], ma: [], ld: [] }, etc: { sl: [], st: [], ex: [], ma: [], ld: [] } };
+    const grp = { pre: { sl: [], ex: [], ma: [], ld: [] }, etc: { sl: [], ex: [], ma: [], ld: [] } };
     Object.keys(db).forEach((k) => {
       const e = db[k]; if (!e) return;
       const g = pre[k] ? grp.pre : grp.etc;
       if (hasSleep(e)) g.sl.push(Number(e.sleep));
-      if (e.stress) g.st.push(e.stress);
       g.ex.push(e.exercise ? 1 : 0);
       g.ma.push(e.masturb ? 1 : 0);
       if (e.load != null) g.ld.push(e.load);
@@ -433,9 +414,8 @@
       { name: '5일 누적 부담 10점 이상', minLag: 1, known: (e, k) => fullWin(k, 5) != null, on: (e, k) => fullWin(k, 5) >= 10 },
       { name: '수면 6시간 미만', known: hasSleep, on: (e) => Number(e.sleep) < 6 },
       { name: '수면 9시간 이상', known: hasSleep, on: (e) => Number(e.sleep) >= 9 },
-      { name: '스트레스 7 이상', known: (e) => !!e.stress, on: (e) => e.stress >= 7 },
       { name: '운동 안 함', known: () => true, on: (e) => !e.exercise },
-      { name: '자위함', known: () => true, on: (e) => !!e.masturb },
+      { name: '성행위', known: () => true, on: (e) => !!e.masturb },
       { name: '아침 거름(미기록)', known: () => true, on: (e) => !e.breakfast },
       { name: '점심 거름(미기록)', known: () => true, on: (e) => !e.lunch },
       { name: '저녁 거름(미기록)', known: () => true, on: (e) => !e.dinner }
@@ -466,14 +446,14 @@
     return { nDays: days.length, nOnset, grp, cum, found: found.slice(0, 8) };
   }
 
-  // 요약 한 줄: 가장 강한 유발 인자 → 두통 전 수면·스트레스·운동 차이 → 기본 문구
+  // 요약 한 줄: 가장 강한 유발 인자 → 두통 전 누적 부담·수면·운동 차이 → 기본 문구
   function summaryLine(a, avg) {
     const WHEN = ['그날', '다음 날', '2일 뒤', '3일 뒤'];
     const top = a.found[0];
     if (top) {
       const josa = (w) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c < 0 || c > 11171 ? '을(를)' : (c % 28 ? '을' : '를'); };
       const food = top.name.indexOf('음식: ') === 0 ? top.name.slice(4) : null;
-      const who = food ? "'" + food + "'" + josa(food) + ' 먹은 날' : "'" + top.name + "'인 날";
+      const who = food ? "'" + food + "'" + josa(food) + ' 먹은 날' : top.name === '성행위' ? '성행위한 날' : "'" + top.name + "'인 날";
       return who + ' ' + WHEN[top.lag] + ' 두통이 시작된 경우가 가장 많아요 (' + pct(top.rE) + ', 평소 ' + pct(top.rU) + ').';
     }
     const g = a.grp, c = [];
@@ -492,15 +472,11 @@
         c.push({ score: Math.abs(d) / 0.5, text: '하루 부담이 평소보다 ' + (Math.round(Math.abs(d) * 10) / 10) + '점 ' + (d > 0 ? '높았어요' : '낮았어요') });
       }
     }
-    const sl = [avg(g.pre.sl), avg(g.etc.sl)], st = [avg(g.pre.st), avg(g.etc.st)], ex = [avg(g.pre.ex), avg(g.etc.ex)];
+    const sl = [avg(g.pre.sl), avg(g.etc.sl)], ex = [avg(g.pre.ex), avg(g.etc.ex)];
     const r1 = (v) => Math.round(Math.abs(v) * 10) / 10;
     if (sl[0] != null && sl[1] != null) {
       const d = sl[0] - sl[1];
       c.push({ score: Math.abs(d) / 0.5, text: '잠을 평소보다 ' + r1(d) + '시간 ' + (d < 0 ? '적게' : '많이') + ' 잤어요' });
-    }
-    if (st[0] != null && st[1] != null) {
-      const d = st[0] - st[1];
-      c.push({ score: Math.abs(d) / 1, text: '스트레스가 평소보다 ' + r1(d) + ' ' + (d > 0 ? '높았어요' : '낮았어요') });
     }
     if (ex[0] != null && ex[1] != null) {
       const d = ex[0] - ex[1];
@@ -530,10 +506,9 @@
       '<table class="an-table"><tr><th></th><th>두통 1~3일 전</th><th>그 외 날</th></tr>' +
       '<tr><td>평균 하루 부담</td><td>' + f1(avg(g.pre.ld), '') + '</td><td>' + f1(avg(g.etc.ld), '') + '</td></tr>' +
       '<tr><td>평균 수면</td><td>' + f1(avg(g.pre.sl), 'h') + '</td><td>' + f1(avg(g.etc.sl), 'h') + '</td></tr>' +
-      '<tr><td>평균 스트레스</td><td>' + f1(avg(g.pre.st), '') + '</td><td>' + f1(avg(g.etc.st), '') + '</td></tr>' +
       '<tr><td>운동한 날</td><td>' + (g.pre.ex.length ? pct(avg(g.pre.ex)) : '-') + '</td><td>' +
       (g.etc.ex.length ? pct(avg(g.etc.ex)) : '-') + '</td></tr>' +
-      '<tr><td>자위한 날</td><td>' + (g.pre.ma.length ? pct(avg(g.pre.ma)) : '-') + '</td><td>' +
+      '<tr><td>성행위한 날</td><td>' + (g.pre.ma.length ? pct(avg(g.pre.ma)) : '-') + '</td><td>' +
       (g.etc.ma.length ? pct(avg(g.etc.ma)) : '-') + '</td></tr></table>';
 
     const cm = a.cum;
@@ -579,11 +554,6 @@
     const v = Number(b.dataset.v);
     save({ load: entry().load === v ? null : v });
   });
-  $('stress').addEventListener('click', (ev) => {
-    const b = ev.target.closest('button'); if (!b) return;
-    const v = Number(b.dataset.v);
-    save({ stress: entry().stress === v ? null : v });
-  });
   $('afterSleep').addEventListener('change', (ev) => save({ afterSleep: ev.target.checked }));
   $('rxMed').addEventListener('change', (ev) => save({ rxMed: ev.target.checked }));
   $('tylenol').addEventListener('change', (ev) => save({ tylenol: ev.target.checked }));
@@ -628,11 +598,11 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   $('exportCsv').addEventListener('click', () => {
-    const cols = ['날짜', '두통(0~2)', '자고나서생김', '타이레놀복용', '처방약복용', '수면시간', '아침', '점심', '저녁', '스트레스(1~10)', '운동', '자위', '하루부담(0~3)'];
+    const cols = ['날짜', '두통(0~2)', '자고나서생김', '타이레놀복용', '처방약복용', '수면시간', '아침', '점심', '저녁', '운동', '성행위', '하루부담(0~3)'];
     const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const rows = Object.keys(db).sort().map((k) => {
       const e = db[k];
-      return [k, e.headache ?? '', e.afterSleep ? 'O' : '', e.tylenol ? 'O' : '', e.rxMed ? 'O' : '', e.sleep ?? '', e.breakfast, e.lunch, e.dinner, e.stress ?? '', e.exercise ? 'O' : '', e.masturb ? 'O' : '', e.load ?? ''].map(esc).join(',');
+      return [k, e.headache ?? '', e.afterSleep ? 'O' : '', e.tylenol ? 'O' : '', e.rxMed ? 'O' : '', e.sleep ?? '', e.breakfast, e.lunch, e.dinner, e.exercise ? 'O' : '', e.masturb ? 'O' : '', e.load ?? ''].map(esc).join(',');
     });
     download('headache-diary-' + ymd(new Date()) + '.csv', '﻿' + [cols.map(esc).join(',')].concat(rows).join('\n'), 'text/csv');
   });
