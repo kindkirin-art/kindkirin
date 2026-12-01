@@ -482,18 +482,17 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
         if (best) found.push(best);
       });
       found.sort(function (a, b) { return b.df - a.df; });
-      h += "<div class='an-sub'>규칙을 흔드는 신호</div>";
-      if (!found.length) h += "<p class='muted'>아직 뚜렷하게 겹치는 신호가 없습니다. 기록이 더 쌓이면 다시 계산됩니다.</p>";
+      // 신호가 있을 때만 목록을 보여줌 (없을 때는 위 요약 한 줄이 안내)
+      if (found.length) h += "<div class='an-sub'>규칙을 흔드는 신호</div>";
       found.slice(0, 6).forEach(function (x) {
         h += "<div class='an-item'><div class='t'>" + esc(x.n) + "<em>" + LAG[x.lag] + " 규칙 어김</em></div>" +
           "<div class='s'>이런 날 " + x.eN + "번 중 " + x.eH + "번(" + pct(x.rE) + ") " + LAG[x.lag] + " 어김 · 아닌 날은 " +
           x.uN + "번 중 " + x.uH + "번(" + pct(x.rU) + ")</div>" +
           "<div class='an-bar'><i style='width:" + pct(x.rE) + "'></i><b style='left:" + pct(x.rU) + "'></b></div></div>";
       });
-      h += "<p class='muted'>주황 막대는 그 신호가 있던 날의 규칙 어김 비율, 세로선은 없던 날의 비율입니다. 함께 나타난 정도일 뿐 원인을 확정하지는 않습니다.</p>";
-    } else if (ruled.length) {
-      h += "<div class='an-sub'>규칙을 흔드는 신호</div><p class='muted'>" +
-        (broke.length ? "어긴 날이 2일 이상 쌓이면 어떤 신호가 먼저 나타났는지 찾아 드립니다." : "아직 규칙을 어긴 날이 없습니다. 잘 지키고 있습니다.") + "</p>";
+      if (found.length) h += "<p class='muted'>주황 막대는 그 신호가 있던 날의 규칙 어김 비율, 세로선은 없던 날의 비율입니다. 함께 나타난 정도일 뿐 원인을 확정하지는 않습니다.</p>";
+    } else if (broke.length) {
+      h += "<p class='muted'>어긴 날이 2일 이상 쌓이면 어떤 신호가 먼저 나타났는지 찾아 드립니다.</p>";
     }
     // 요약 한 줄: 가장 강한 신호 → 포모가 가장 큰 대기 구간 → 기본 문구
     var sum, top = found[0], LAGS = ["그날", "다음 날", "2일 뒤"];

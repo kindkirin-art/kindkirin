@@ -524,19 +524,18 @@
         '<p class="an-note" style="margin:0">"하루 부담"을 매일 기록하면, 두통 직전 3~5일 누적 점수를 평소와 비교해 보여드려요.</p>';
     }
 
-    h += '<div class="an-sub">의심되는 유발 인자</div>';
-    if (!a.found.length) {
-      h += '<p class="an-note" style="margin:0">아직 뚜렷하게 겹치는 인자가 없어요. 기록이 더 쌓이면 다시 계산돼요.</p>';
-    } else {
+    // 의심되는 인자가 있을 때만 목록을 보여줌 (없을 때는 위 요약 한 줄이 안내)
+    if (a.found.length) {
+      h += '<div class="an-sub">의심되는 유발 인자</div>';
       a.found.forEach((x) => {
         h += '<div class="an-item"><div class="t"><span></span><em>' + LAG[x.lag] + ' 두통</em></div>' +
           '<div class="s">이런 날 ' + x.eN + '번 중 ' + x.eH + '번(' + pct(x.rE) + ') ' + LAG[x.lag] +
           ' 두통 시작 · 아닌 날은 ' + x.uN + '번 중 ' + x.uH + '번(' + pct(x.rU) + ')</div>' +
           '<div class="an-bar"><i style="width:' + pct(x.rE) + '"></i><b style="left:' + pct(x.rU) + '"></b></div></div>';
       });
+      h += '<p class="an-note" style="margin:12px 0 0">빨간 막대는 그 인자가 있던 날의 두통 비율, 세로선은 없던 날의 비율이에요. ' +
+        '함께 나타난 정도를 보여줄 뿐 원인을 확정하는 것은 아니에요.</p>';
     }
-    h += '<p class="an-note" style="margin:12px 0 0">빨간 막대는 그 인자가 있던 날의 두통 비율, 세로선은 없던 날의 비율이에요. ' +
-      '함께 나타난 정도를 보여줄 뿐 원인을 확정하는 것은 아니에요.</p>';
     box.innerHTML = h;
     $('anSum').textContent = summaryLine(a, avg);
     box.querySelectorAll('.an-item .t span').forEach((el, i) => { el.textContent = a.found[i].name; });
