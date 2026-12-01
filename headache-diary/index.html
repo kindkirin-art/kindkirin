@@ -43,6 +43,13 @@
   .label small { font-weight: 400; color: var(--muted); }
   .seg { display: grid; gap: 6px; }
   .seg.c3 { grid-template-columns: repeat(3, 1fr); }
+  .seg.c4 { grid-template-columns: repeat(4, 1fr); }
+  .seg.c4 button { font-size: 14px; padding: 0 2px; }
+  .seg.load button[data-v="0"].on { background: var(--ok); border-color: var(--ok); }
+  .seg.load button[data-v="2"].on { background: var(--warn); border-color: var(--warn); }
+  .seg.load button[data-v="3"].on { background: var(--bad); border-color: var(--bad); }
+  .hint { font-size: 13px; color: var(--muted); margin: -4px 0 10px; line-height: 1.45; }
+  .hint b { color: var(--text); }
   .seg.c10 { grid-template-columns: repeat(5, 1fr); }
   .seg button {
     height: 46px; border-radius: 10px; border: 1px solid var(--line);
@@ -91,6 +98,7 @@
   .an-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .an-table th, .an-table td { padding: 7px 4px; text-align: right; border-bottom: 1px solid var(--line); }
   .an-table th { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .an-table small { color: var(--muted); font-size: 11px; }
   .an-table th:first-child, .an-table td:first-child { text-align: left; }
   .an-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
   .an-item:last-child { border-bottom: 0; }
@@ -121,6 +129,19 @@
     </div>
     <button id="next" aria-label="다음 날">›</button>
   </div>
+
+  <!-- 하루 부담 (에너지 수지) -->
+  <section class="card">
+    <div class="label">하루 부담 <small>에너지 수지 · 0~3점</small></div>
+    <p class="hint">수면 질, 업무·고객 응대 강도, 끼니, 운동을 모두 떠올려 오늘 하루가 얼마나 무거웠는지 골라 주세요.</p>
+    <div class="seg c4 load" id="load">
+      <button data-v="0">0 가벼움</button>
+      <button data-v="1">1 보통</button>
+      <button data-v="2">2 무거움</button>
+      <button data-v="3">3 버거움</button>
+    </div>
+    <p class="hint" id="loadSum" style="margin:8px 0 0"></p>
+  </section>
 
   <!-- 1. 두통여부 -->
   <section class="card">
@@ -245,6 +266,8 @@
 
     setSeg('headache', e.headache);
     setSeg('stress', e.stress);
+    setSeg('load', e.load);
+    renderLoadSum();
     const hasHeadache = e.headache === 1 || e.headache === 2;
     $('afterSleep').disabled = !hasHeadache;
     $('afterSleep').checked = hasHeadache && !!e.afterSleep;
@@ -264,6 +287,22 @@
     renderHistory();
     renderAnalysis();
     if (typeof renderBackupInfo === 'function') renderBackupInfo();
+  }
+
+  // 선택한 날까지 최근 3일·5일 누적 부담
+  function loadWindow(end, n) {
+    let sum = 0, cnt = 0;
+    for (let i = 0; i < n; i++) {
+      const e = db[addDays(end, -i)];
+      if (e && e.load != null) { sum += e.load; cnt++; }
+    }
+    return { sum, cnt };
+  }
+  function renderLoadSum() {
+    const w3 = loadWindow(cur, 3), w5 = loadWindow(cur, 5);
+    if (!w5.cnt) { $('loadSum').textContent = ''; return; }
+    const part = (w, n) => '<b>' + n + '일 누적 ' + w.sum + '점</b>' + (w.cnt < n ? ' (기록 ' + w.cnt + '/' + n + '일)' : '');
+    $('loadSum').innerHTML = '이날까지 ' + part(w3, 3) + ' · ' + part(w5, 5);
   }
 
   function setSeg(id, v) {
@@ -309,6 +348,7 @@
       const e = db[k];
       const li = document.createElement('li');
       const parts = [];
+      if (e.load != null) parts.push('부담 ' + e.load);
       if (e.headache != null) parts.push('두통 ' + e.headache + (e.afterSleep ? '(기상후)' : ''));
       if (e.tylenol) parts.push('타이레놀');
       if (e.rxMed) parts.push('처방약');
@@ -363,7 +403,7 @@
     // 1) 두통 시작 1~3일 전 vs 그 외 날
     const pre = {};
     Object.keys(onset).forEach((k) => { [1, 2, 3].forEach((n) => { pre[addDays(k, -n)] = true; }); });
-    const grp = { pre: { sl: [], st: [], ex: [], ma: [] }, etc: { sl: [], st: [], ex: [], ma: [] } };
+    const grp = { pre: { sl: [], st: [], ex: [], ma: [], ld: [] }, etc: { sl: [], st: [], ex: [], ma: [], ld: [] } };
     Object.keys(db).forEach((k) => {
       const e = db[k]; if (!e) return;
       const g = pre[k] ? grp.pre : grp.etc;
@@ -371,10 +411,26 @@
       if (e.stress) g.st.push(e.stress);
       g.ex.push(e.exercise ? 1 : 0);
       g.ma.push(e.masturb ? 1 : 0);
+      if (e.load != null) g.ld.push(e.load);
+    });
+
+    // 1-2) 두통 직전 3일·5일 누적 부담 (그 창의 날을 모두 기록한 경우만)
+    const fullWin = (end, n) => { const w = loadWindow(end, n); return w.cnt === n ? w.sum : null; };
+    const cum = { 3: { pre: [], etc: [] }, 5: { pre: [], etc: [] } };
+    Object.keys(db).forEach((t) => {
+      if (!evaluable(t)) return;
+      [3, 5].forEach((n) => {
+        const v = fullWin(addDays(t, -1), n);
+        if (v != null) cum[n][onset[t] ? 'pre' : 'etc'].push(v);
+      });
     });
 
     // 2) 인자별: 인자가 있던 날의 n일 뒤 두통 시작 비율 vs 인자가 없던 날
     const factors = [
+      { name: '하루 부담 2 이상', known: (e) => e.load != null, on: (e) => e.load >= 2 },
+      { name: '하루 부담 3', known: (e) => e.load != null, on: (e) => e.load === 3 },
+      { name: '3일 누적 부담 6점 이상', minLag: 1, known: (e, k) => fullWin(k, 3) != null, on: (e, k) => fullWin(k, 3) >= 6 },
+      { name: '5일 누적 부담 10점 이상', minLag: 1, known: (e, k) => fullWin(k, 5) != null, on: (e, k) => fullWin(k, 5) >= 10 },
       { name: '수면 6시간 미만', known: hasSleep, on: (e) => Number(e.sleep) < 6 },
       { name: '수면 9시간 이상', known: hasSleep, on: (e) => Number(e.sleep) >= 9 },
       { name: '스트레스 7 이상', known: (e) => !!e.stress, on: (e) => e.stress >= 7 },
@@ -393,12 +449,12 @@
     const found = [];
     factors.forEach((f) => {
       let best = null;
-      for (let lag = 0; lag <= 3; lag++) {
+      for (let lag = f.minLag || 0; lag <= 3; lag++) {
         let eN = 0, eH = 0, uN = 0, uH = 0;
         Object.keys(db).forEach((k) => {
-          const e = db[k]; if (!e || !f.known(e)) return;
+          const e = db[k]; if (!e || !f.known(e, k)) return;
           const t = addDays(k, lag); if (!evaluable(t)) return;
-          if (f.on(e)) { eN++; if (onset[t]) eH++; } else { uN++; if (onset[t]) uH++; }
+          if (f.on(e, k)) { eN++; if (onset[t]) eH++; } else { uN++; if (onset[t]) uH++; }
         });
         if (eN < 3 || uN < 3 || eH < 2) continue;
         const rE = eH / eN, rU = uH / uN, diff = rE - rU;
@@ -407,7 +463,7 @@
       if (best) found.push(best);
     });
     found.sort((a, b) => b.diff - a.diff);
-    return { nDays: days.length, nOnset, grp, found: found.slice(0, 8) };
+    return { nDays: days.length, nOnset, grp, cum, found: found.slice(0, 8) };
   }
 
   // 요약 한 줄: 가장 강한 유발 인자 → 두통 전 수면·스트레스·운동 차이 → 기본 문구
@@ -421,6 +477,21 @@
       return who + ' ' + WHEN[top.lag] + ' 두통이 시작된 경우가 가장 많아요 (' + pct(top.rE) + ', 평소 ' + pct(top.rU) + ').';
     }
     const g = a.grp, c = [];
+    [3, 5].forEach((n) => {
+      const x = a.cum[n], p0 = avg(x.pre), p1 = avg(x.etc);
+      if (x.pre.length >= 2 && p0 != null && p1 != null && p0 > p1) {
+        const d = p0 - p1;
+        c.push({ score: d / (n * 0.4), text: '직전 ' + n + '일 누적 부담이 평소보다 ' + (Math.round(d * 10) / 10) + '점 높았어요 (평균 ' +
+          (Math.round(p0 * 10) / 10) + '점 vs ' + (Math.round(p1 * 10) / 10) + '점)', pre: true });
+      }
+    });
+    {
+      const p0 = avg(g.pre.ld), p1 = avg(g.etc.ld);
+      if (p0 != null && p1 != null) {
+        const d = p0 - p1;
+        c.push({ score: Math.abs(d) / 0.5, text: '하루 부담이 평소보다 ' + (Math.round(Math.abs(d) * 10) / 10) + '점 ' + (d > 0 ? '높았어요' : '낮았어요') });
+      }
+    }
     const sl = [avg(g.pre.sl), avg(g.etc.sl)], st = [avg(g.pre.st), avg(g.etc.st)], ex = [avg(g.pre.ex), avg(g.etc.ex)];
     const r1 = (v) => Math.round(Math.abs(v) * 10) / 10;
     if (sl[0] != null && sl[1] != null) {
@@ -436,7 +507,7 @@
       c.push({ score: Math.abs(d) / 0.15, text: '운동한 날이 평소보다 ' + Math.round(Math.abs(d) * 100) + '%p ' + (d < 0 ? '적었어요' : '많았어요') });
     }
     c.sort((x, y) => y.score - x.score);
-    if (c[0] && c[0].score >= 1) return '두통 1~3일 전에는 ' + c[0].text + '.';
+    if (c[0] && c[0].score >= 1) return (c[0].pre ? '두통 전에는 ' : '두통 1~3일 전에는 ') + c[0].text + '.';
     return '아직 뚜렷한 유발 인자는 없어요. 기록이 더 쌓이면 다시 찾아볼게요.';
   }
 
@@ -457,12 +528,26 @@
 
     h += '<div class="an-sub">두통 시작 1~3일 전의 공통점</div>' +
       '<table class="an-table"><tr><th></th><th>두통 1~3일 전</th><th>그 외 날</th></tr>' +
+      '<tr><td>평균 하루 부담</td><td>' + f1(avg(g.pre.ld), '') + '</td><td>' + f1(avg(g.etc.ld), '') + '</td></tr>' +
       '<tr><td>평균 수면</td><td>' + f1(avg(g.pre.sl), 'h') + '</td><td>' + f1(avg(g.etc.sl), 'h') + '</td></tr>' +
       '<tr><td>평균 스트레스</td><td>' + f1(avg(g.pre.st), '') + '</td><td>' + f1(avg(g.etc.st), '') + '</td></tr>' +
       '<tr><td>운동한 날</td><td>' + (g.pre.ex.length ? pct(avg(g.pre.ex)) : '-') + '</td><td>' +
       (g.etc.ex.length ? pct(avg(g.etc.ex)) : '-') + '</td></tr>' +
       '<tr><td>자위한 날</td><td>' + (g.pre.ma.length ? pct(avg(g.pre.ma)) : '-') + '</td><td>' +
       (g.etc.ma.length ? pct(avg(g.etc.ma)) : '-') + '</td></tr></table>';
+
+    const cm = a.cum;
+    if (cm[3].pre.length || cm[5].pre.length) {
+      const cell = (arr) => arr.length ? f1(avg(arr), '점') + ' <small>(' + arr.length + ')</small>' : '-';
+      h += '<div class="an-sub">두통 직전 누적 부담 (에너지 수지)</div>' +
+        '<table class="an-table"><tr><th></th><th>두통 있음 직전</th><th>그 외 날 직전</th></tr>' +
+        '<tr><td>3일 누적</td><td>' + cell(cm[3].pre) + '</td><td>' + cell(cm[3].etc) + '</td></tr>' +
+        '<tr><td>5일 누적</td><td>' + cell(cm[5].pre) + '</td><td>' + cell(cm[5].etc) + '</td></tr></table>' +
+        '<p class="an-note" style="margin:6px 0 0">하루 부담(0~3)을 직전 3일·5일 동안 더한 평균이에요. 3일은 최대 9점, 5일은 최대 15점. 괄호는 비교한 횟수예요.</p>';
+    } else {
+      h += '<div class="an-sub">두통 직전 누적 부담 (에너지 수지)</div>' +
+        '<p class="an-note" style="margin:0">맨 위 "하루 부담"을 매일 기록하면, 두통 직전 3~5일 누적 점수를 평소와 비교해 보여드려요.</p>';
+    }
 
     h += '<div class="an-sub">의심되는 유발 인자</div>';
     if (!a.found.length) {
@@ -488,6 +573,11 @@
     const b = ev.target.closest('button'); if (!b) return;
     const v = Number(b.dataset.v);
     save({ headache: entry().headache === v ? null : v });
+  });
+  $('load').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    const v = Number(b.dataset.v);
+    save({ load: entry().load === v ? null : v });
   });
   $('stress').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
@@ -538,11 +628,11 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   $('exportCsv').addEventListener('click', () => {
-    const cols = ['날짜', '두통(0~2)', '자고나서생김', '타이레놀복용', '처방약복용', '수면시간', '아침', '점심', '저녁', '스트레스(1~10)', '운동', '자위'];
+    const cols = ['날짜', '두통(0~2)', '자고나서생김', '타이레놀복용', '처방약복용', '수면시간', '아침', '점심', '저녁', '스트레스(1~10)', '운동', '자위', '하루부담(0~3)'];
     const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const rows = Object.keys(db).sort().map((k) => {
       const e = db[k];
-      return [k, e.headache ?? '', e.afterSleep ? 'O' : '', e.tylenol ? 'O' : '', e.rxMed ? 'O' : '', e.sleep ?? '', e.breakfast, e.lunch, e.dinner, e.stress ?? '', e.exercise ? 'O' : '', e.masturb ? 'O' : ''].map(esc).join(',');
+      return [k, e.headache ?? '', e.afterSleep ? 'O' : '', e.tylenol ? 'O' : '', e.rxMed ? 'O' : '', e.sleep ?? '', e.breakfast, e.lunch, e.dinner, e.stress ?? '', e.exercise ? 'O' : '', e.masturb ? 'O' : '', e.load ?? ''].map(esc).join(',');
     });
     download('headache-diary-' + ymd(new Date()) + '.csv', '﻿' + [cols.map(esc).join(',')].concat(rows).join('\n'), 'text/csv');
   });
