@@ -42,7 +42,7 @@
   .label { font-weight: 600; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
   .label small { font-weight: 400; color: var(--muted); }
   .seg { display: grid; gap: 6px; }
-  .seg.c3 { grid-template-columns: repeat(3, 1fr); }
+  .seg.c2 { grid-template-columns: repeat(2, 1fr); }
   .seg.c4 { grid-template-columns: repeat(4, 1fr); }
   .seg.c4 button { font-size: 14px; padding: 0 2px; }
   .seg.load button[data-v="0"].on { background: var(--ok); border-color: var(--ok); }
@@ -56,7 +56,6 @@
   }
   .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   .seg.headache button[data-v="0"].on { background: var(--ok); border-color: var(--ok); }
-  .seg.headache button[data-v="1"].on { background: var(--warn); border-color: var(--warn); }
   .seg.headache button[data-v="2"].on { background: var(--bad); border-color: var(--bad); }
   .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; }
   .check input { width: 24px; height: 24px; accent-color: var(--accent); }
@@ -137,10 +136,9 @@
   <!-- 두통 여부 -->
   <section class="card">
     <div class="label">두통 여부</div>
-    <div class="seg c3 headache" id="headache">
-      <button data-v="0">0 없음</button>
-      <button data-v="1">1 조금</button>
-      <button data-v="2">2 있음</button>
+    <div class="seg c2 headache" id="headache">
+      <button data-v="0">없음</button>
+      <button data-v="2">있음</button>
     </div>
     <div class="sub">
       <div class="sublabel">두통이 생긴 시간대</div>
@@ -257,10 +255,10 @@
     $('next').disabled = cur >= today;
     $('next').style.opacity = cur >= today ? .3 : 1;
 
-    setSeg('headache', e.headache);
+    setSeg('headache', e.headache === 1 ? 0 : e.headache);  // 예전 "조금"은 없음으로 표시 (통계·분석과 같은 기준)
     setSeg('load', e.load);
     renderLoadSum();
-    const hasHeadache = e.headache === 1 || e.headache === 2;
+    const hasHeadache = e.headache === 2;
     $('onsetTime').classList.toggle('off', !hasHeadache);
     $('onsetTime').querySelectorAll('button').forEach((b) => b.classList.toggle('on', hasHeadache && b.dataset.v === onsetOf(e)));
     $('sleep').value = e.sleep ?? '';
@@ -298,7 +296,7 @@
   let statusTimer;
   function save(patch) {
     const e = Object.assign({}, entry(), patch);
-    if (!(e.headache === 1 || e.headache === 2)) { e.onsetTime = null; e.afterSleep = false; }
+    if (e.headache !== 2) { e.onsetTime = null; e.afterSleep = false; }
     db[cur] = e;
     const ok = persist();
     $('status').textContent = ok ? '✓ 자동 저장됨' : '⚠ 저장 실패 (브라우저 저장소 확인)';
@@ -339,14 +337,14 @@
       const li = document.createElement('li');
       const parts = [];
       if (e.load != null) parts.push('부담 ' + e.load);
-      if (e.headache != null) parts.push('두통 ' + e.headache + (onsetOf(e) && e.headache ? '(' + TIME_NAME[onsetOf(e)] + ')' : ''));
+      if (e.headache != null) parts.push(e.headache === 2 ? '두통 있음' + (onsetOf(e) ? '(' + TIME_NAME[onsetOf(e)] + ')' : '') : '두통 없음');
       if (e.sleep !== '' && e.sleep != null) parts.push('수면 ' + e.sleep + 'h');
       const meals = [['breakfast', '아침'], ['lunch', '점심'], ['dinner', '저녁']].filter(([k2]) => e[k2]).map(([, n]) => n);
       if (meals.length) parts.push(meals.join('·'));
       if (e.exercise) parts.push('운동');
       if (e.alcohol) parts.push('음주');
       if (e.masturb) parts.push('성행위');
-      li.innerHTML = '<span class="dot h' + (e.headache ?? '') + '"></span><span class="d"></span><span class="m"></span>';
+      li.innerHTML = '<span class="dot h' + (e.headache == null ? '' : e.headache === 2 ? 2 : 0) + '"></span><span class="d"></span><span class="m"></span>';
       li.querySelector('.d').textContent = label(k);
       li.querySelector('.m').textContent = parts.join(' · ') || '-';
       li.addEventListener('click', () => { cur = k; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -567,7 +565,7 @@
   });
   $('onsetTime').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
-    const e = entry(); if (!(e.headache === 1 || e.headache === 2)) return;
+    const e = entry(); if (e.headache !== 2) return;
     save({ onsetTime: onsetOf(e) === b.dataset.v ? null : b.dataset.v, afterSleep: false });
   });
   $('exercise').addEventListener('change', (ev) => save({ exercise: ev.target.checked }));
@@ -612,12 +610,12 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   $('exportCsv').addEventListener('click', () => {
-    const cols = ['날짜', '두통(0~2)', '두통시간대', '수면시간', '아침', '점심', '저녁', '운동', '음주', '성행위', '하루부담(0~3)'];
+    const cols = ['날짜', '두통', '두통시간대', '수면시간', '아침', '점심', '저녁', '운동', '음주', '성행위', '하루부담(0~3)'];
     const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const rows = Object.keys(db).sort().map((k) => {
       const e = db[k];
-      const o = e.headache ? onsetOf(e) : null;
-      return [k, e.headache ?? '', o ? TIME_NAME[o] : '', e.sleep ?? '', e.breakfast ? 'O' : '', e.lunch ? 'O' : '', e.dinner ? 'O' : '', e.exercise ? 'O' : '', e.alcohol ? 'O' : '', e.masturb ? 'O' : '', e.load ?? ''].map(esc).join(',');
+      const o = e.headache === 2 ? onsetOf(e) : null;
+      return [k, e.headache == null ? '' : e.headache === 2 ? '있음' : '없음', o ? TIME_NAME[o] : '', e.sleep ?? '', e.breakfast ? 'O' : '', e.lunch ? 'O' : '', e.dinner ? 'O' : '', e.exercise ? 'O' : '', e.alcohol ? 'O' : '', e.masturb ? 'O' : '', e.load ?? ''].map(esc).join(',');
     });
     download('headache-diary-' + ymd(new Date()) + '.csv', '﻿' + [cols.map(esc).join(',')].concat(rows).join('\n'), 'text/csv');
   });
