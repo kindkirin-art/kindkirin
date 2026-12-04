@@ -18,8 +18,8 @@
   비트코인을 P1 자산으로 다루지 않는다.
 - PDBC 신호는 PDBC 시세가 아니라 DBC 수정종가(또는 배당 수정 PDBC)로 본다. PDBC는 12월에 큰
   분배금을 줘서 분배락 날 시세가 떨어지는데, 이를 매도 신호로 해석하면 안 된다.
-- 백테스트 코드는 `claude/backtest` 브랜치의 `portfolio/`에 있다. 그 안의 `FINAL_RULES.md`는
-  ver1 기준이라 비트코인 규칙이 적혀 있다.
+- 백테스트 코드는 `claude/backtest` 브랜치의 `portfolio/`에 있다. 그 안의 `FINAL_RULES.md`가 ver2 규칙의
+  텍스트 정본이고(맨 아래에 ver1 비트코인 규칙을 참고로 남김), 근거는 같은 폴더 `README.md`의 PDBC 절들이다.
 
 ## 일기 웹페이지 (GitHub Pages)
 
