@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Myeongjo:wght@700;800&display=swap">
 <style>
-/* Layout: one narrow column, thumb-sized tap rows from top to bottom; same tokens as the P1 운용 규칙 ver2 page */
+/* Layout: one narrow column, thumb-sized tap rows from top to bottom; same tokens as the P1 운용 규칙 page */
 :root {
   --bg: #f6f7f9;
   --surface: #ffffff;
@@ -24,7 +24,7 @@
   --on-accent: #ffffff;
   --tqqq: #3b5ba9;
   --gold: #b08a1e;
-  --pdbc: #9a4a36;
+  --btc: #c4622d;
   --good: #2f7a4f;
   --warn: #a8641a;
   --bad: #b23b3b;
@@ -36,13 +36,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #12161d; --surface: #1a2029; --fg: #e4e8ef; --muted: #9aa3b2; --line: #2b3340;
-    --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --pdbc: #e08a74;
+    --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --btc: #e88a55;
     --good: #6cc495; --warn: #e0a35a; --bad: #e57a7a; --chip-bg: #232b37; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #12161d; --surface: #1a2029; --fg: #e4e8ef; --muted: #9aa3b2; --line: #2b3340;
-  --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --pdbc: #e08a74;
+  --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --btc: #e88a55;
   --good: #6cc495; --warn: #e0a35a; --bad: #e57a7a; --chip-bg: #232b37; color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -235,17 +235,17 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     { k: "tqqq", name: "TQQQ", c: "var(--tqqq)", outLabel: "SGOV 대기",
       rebuy: "종가가 200일선×1.01 위에서 3일 연속 마감하면 다시 삽니다.",
       sell: "종가가 200일선×0.99 아래에서 2일 연속 마감하면 팝니다." },
-    { k: "pdbc", name: "PDBC", c: "var(--pdbc)", outLabel: "SGOV 대기",
-      rebuy: "월말 DBC 수정종가가 10개월선×1.05 위에서 마감하면 다음 거래일에 다시 삽니다.",
-      sell: "월말 DBC 수정종가가 10개월선×0.95 아래에서 마감하면 팝니다. 12월 분배락으로 PDBC 시세가 떨어져도 매도 신호가 아닙니다." },
+    { k: "btc", name: "비트코인", c: "var(--btc)", outLabel: "원화 대기",
+      rebuy: "업비트 종가가 30일선×1.02 위에서 마감하면 다시 삽니다.",
+      sell: "업비트 종가가 30일선×0.98 아래에서 마감하면 팝니다." },
     { k: "gold", name: "금", c: "var(--gold)", outLabel: "매도",
       rebuy: "월말 종가가 12개월선×1.05 위에서 2개월 연속 마감하면 다시 삽니다.",
       sell: "기본은 계속 보유합니다." }
   ];
-  /* P1 운용 규칙 ver2 문서(2026-12-03 갱신)의 마지막 신호. PDBC는 2026-01 말 매수 후 보유.
-     btc는 ver1 시절 기록(2026-12-03까지)의 대기 일수 계산에만 쓴다. */
-  var DEFAULT_POS = { tqqq: "out", pdbc: "in", gold: "in" };
+  /* P1 운용 규칙 문서(2026-11-09 갱신)의 마지막 신호 */
+  var DEFAULT_POS = { tqqq: "out", btc: "out", gold: "in" };
   var P1_OUT = { tqqq: "2026-11-02", btc: "2026-10-14" };
+  /* 2026-12-04 이후 잠시 BTC 대신 PDBC를 기록했다. 그 기간 기록의 pos.pdbc는 대기 일수 계산에만 쓴다. */
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -299,6 +299,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     var start = cur, reachedFirst = true;
     for (var i = 0; i < dates.length; i++) {
       var p = entries.get(dates[i]).pos || {};
+      if (!p[k]) continue; /* 그 자산이 없던 시기(ver2 기간의 비트코인)는 건너뜀 */
       if (p[k] === "out") start = dates[i]; else { reachedFirst = false; break; }
     }
     if (reachedFirst && P1_OUT[k] && P1_OUT[k] < start) start = P1_OUT[k];
@@ -367,13 +368,13 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   function pct(x) { return Math.round(x * 100) + "%"; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
-  // 날짜별 "대기 며칠째"를 TQQQ·PDBC(ver1 시절 기록은 비트코인) 중 긴 쪽으로 계산
+  // 날짜별 "대기(현금) 며칠째"를 TQQQ·비트코인 중 긴 쪽으로 계산
   function waitDays() {
     var out = {}, startOf = {}, dates = Array.from(entries.keys()).sort();
     dates.forEach(function (d, i) {
       var p = entries.get(d).pos || {}, best = 0;
-      ["tqqq", "pdbc", "btc"].forEach(function (k) {
-        if (k === "btc" && p.pdbc) return;
+      ["tqqq", "btc", "pdbc"].forEach(function (k) {
+        if (k === "pdbc" && p.btc) return;
         if (p[k] === "out") {
           if (!startOf[k]) startOf[k] = (i === 0 && P1_OUT[k] && P1_OUT[k] < d) ? P1_OUT[k] : d;
           best = Math.max(best, diff(d, startOf[k]) + 1);
@@ -432,7 +433,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
         { n: "포모 보통 이상", k: function (e) { return e.fomo != null; }, on: function (e) { return e.fomo >= 2; } },
         { n: "포모 강함", k: function (e) { return e.fomo != null; }, on: function (e) { return e.fomo >= 3; } },
         { n: "TQQQ 대기 중", k: function () { return true; }, on: function (e) { return (e.pos || {}).tqqq === "out"; } },
-        { n: "PDBC 대기 중", k: function (e) { return !!(e.pos || {}).pdbc; }, on: function (e) { return e.pos.pdbc === "out"; } },
+        { n: "비트코인 대기 중", k: function (e) { return !!(e.pos || {}).btc; }, on: function (e) { return e.pos.btc === "out"; } },
         { n: "대기 30일 넘음", k: function () { return true; }, on: function (e, d) { return wait[d] > 30; } },
         { n: "월요일", k: function () { return true; }, on: function (e, d) { return parse(d).getDay() === 1; } }
       ];
@@ -637,10 +638,10 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     if (timer) saveNow();
     var POS = { "in": "보유", out: "매도" }, RULE = { kept: "지켰다", broke: "어겼다" };
     function cell(v) { v = v == null ? "" : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var rows = [["날짜", "포모점수", "포모", "TQQQ", "PDBC", "금", "규칙", "메모"]];
+    var rows = [["날짜", "포모점수", "포모", "TQQQ", "비트코인", "금", "규칙", "메모"]];
     Array.from(entries.keys()).sort().forEach(function (d) {
       var e = entries.get(d), p = e.pos || {};
-      rows.push([d, e.fomo, FOMO[e.fomo], POS[p.tqqq], POS[p.pdbc], POS[p.gold], RULE[e.rule], e.memo]);
+      rows.push([d, e.fomo, FOMO[e.fomo], POS[p.tqqq], POS[p.btc], POS[p.gold], RULE[e.rule], e.memo]);
     });
     download("\ufeff" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n", "text/csv;charset=utf-8", "trend-diary-" + today + ".csv");
     $("bakMsg").textContent = entries.size + "일치 기록을 CSV로 내보냈습니다.";
