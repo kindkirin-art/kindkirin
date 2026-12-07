@@ -1,6 +1,6 @@
 {
-  "name": "추세추종 일기",
-  "short_name": "추세추종 일기",
+  "name": "투자일기",
+  "short_name": "투자일기",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
-<title>추세추종 일기</title>
+<title>투자일기</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -84,9 +84,6 @@ header { display: flex; flex-direction: column; gap: 14px; }
 .seg button[aria-pressed="true"], .chips button[aria-pressed="true"] {
   background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700;
 }
-#fomo button[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); }
-.seg button[data-v="broke"][aria-pressed="true"] { background: var(--bad); border-color: var(--bad); }
-.seg button[data-v="kept"][aria-pressed="true"] { background: var(--good); border-color: var(--good); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { padding: 4px 14px; border-radius: 999px; min-height: 40px; }
 
@@ -103,13 +100,26 @@ header { display: flex; flex-direction: column; gap: 14px; }
 .pos .sub { font-size: 13px; color: var(--muted); }
 .pos .sub b { color: var(--fg); }
 
-.remind { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; display: flex; flex-direction: column; gap: 4px; }
-.remind p:first-child { font-family: var(--display); font-size: 17px; font-weight: 700; line-height: 1.4; }
-.remind.loud { border-left-color: var(--warn); }
+.wt { display: grid; grid-template-columns: auto 1fr 2.2em; align-items: center; gap: 10px; }
+.wt > span:first-child { font-size: 13px; color: var(--muted); }
+.wt output, .stk output { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--accent); background: transparent; }
+.stk { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.stk .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 2.2em; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.stk .row:last-child { border-bottom: 0; }
+.stk input[type="text"] {
+  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; width: 100%; min-width: 0; min-height: 40px;
+}
+.stk input[type="text"]:focus-visible, input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stk .row.off input[type="range"], .stk .row.off output { opacity: .35; }
+
+.remind { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 2px; }
+.remind p:first-child { font-family: var(--display); font-size: 16px; font-weight: 700; line-height: 1.4; }
 
 textarea {
   font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
-  padding: 10px 12px; width: 100%; resize: vertical; min-height: 46px;
+  padding: 10px 12px; width: 100%; resize: vertical; min-height: calc(3 * 1.6em + 22px);
 }
 .del { align-self: flex-start; background: none; border: 0; padding: 6px 0; color: var(--muted); font-size: 13px; text-decoration: underline; }
 .del.sure { color: var(--bad); font-weight: 700; }
@@ -124,25 +134,8 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 .log button { text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 0; display: flex; flex-direction: column; gap: 2px; }
 .log button:last-child { border-bottom: 0; }
 .log .d { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.log .m { color: var(--muted); font-size: 13.5px; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .empty { color: var(--muted); font-size: 14px; }
-#analysis { display: flex; flex-direction: column; gap: 10px; }
-.an-sum { border-left: 3px solid var(--warn); padding: 4px 0 4px 12px; font-weight: 700; font-size: 15px; line-height: 1.45; margin: 0; }
-.an-sub { font-weight: 700; font-size: 15px; margin-top: 8px; }
-.an-sub:first-child { margin-top: 0; }
-.an-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.an-table th, .an-table td { padding: 7px 4px; text-align: right; border-bottom: 1px solid var(--line); }
-.an-table th { color: var(--muted); font-weight: 400; font-size: 12px; }
-.an-table th:first-child, .an-table td:first-child { text-align: left; }
-.an-table td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.an-table td:first-child { font-family: inherit; }
-.an-item { padding: 8px 0; border-bottom: 1px solid var(--line); }
-.an-item:last-child { border-bottom: 0; }
-.an-item .t { font-weight: 700; }
-.an-item .t em { font-style: normal; color: var(--accent); font-size: 13px; margin-left: 6px; }
-.an-item .s { color: var(--muted); font-size: 13px; margin-top: 2px; }
-.an-bar { height: 8px; border-radius: 4px; background: var(--line); margin-top: 6px; position: relative; overflow: hidden; }
-.an-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--warn); border-radius: 4px; }
-.an-bar b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--fg); }
 .bak { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .bak button, .filebtn { min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px 4px; font-size: 13.5px; white-space: nowrap; min-width: 0; cursor: pointer; }
 #bakInfo.warn { color: var(--bad); }
@@ -156,7 +149,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 <div class="wrap">
   <header>
     <div class="top">
-      <h1><span class="ico" aria-hidden="true">📈</span> 추세추종 일기</h1>
+      <h1><span class="ico" aria-hidden="true">📈</span> 투자일기</h1>
       <span id="status" role="status">불러오는 중…</span>
     </div>
     <div class="datenav">
@@ -168,32 +161,22 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
   <div class="form">
     <div class="q">
-      <div class="label">포지션 <span>어제 상태가 그대로 채워집니다</span></div>
+      <div class="label">모멘텀 포지션 <span>어제 상태가 그대로 채워집니다</span></div>
+      <div class="remind" id="remind">
+        <p>매도는 내 판단이 아니라 규칙이 한 일입니다.</p>
+        <p class="muted">추세가 돌아오면 규칙이 다시 사 줍니다. 그 사이 놓치는 구간은 큰 하락을 피한 값입니다.</p>
+      </div>
       <div class="pos" id="pos"></div>
     </div>
 
-    <div class="remind" id="remind" hidden>
-      <p>매도는 내 판단이 아니라 규칙이 한 일입니다.</p>
-      <p class="muted" id="remindSub"></p>
+    <div class="q">
+      <div class="label">개별 포지션 <span>종목과 비중(1~10)</span></div>
+      <div class="stk" id="stk"></div>
     </div>
 
     <div class="q">
-      <div class="label">오늘 규칙대로 했나요?</div>
-      <div class="seg" id="rule" data-field="rule">
-        <button type="button" data-v="kept">지켰다</button><button type="button" data-v="broke">어겼다</button>
-      </div>
-    </div>
-
-    <div class="q">
-      <div class="label">포모 강도</div>
-      <div class="seg" id="fomo" data-field="fomo">
-        <button type="button" data-v="0">없음</button><button type="button" data-v="1">약함</button><button type="button" data-v="2">보통</button><button type="button" data-v="3">강함</button>
-      </div>
-    </div>
-
-    <div class="q">
-      <label class="label" for="memo">한 줄 메모 <span>선택</span></label>
-      <textarea id="memo" rows="1" maxlength="300" placeholder="안 써도 됩니다"></textarea>
+      <label class="label" for="memo">투자 메모 <span>선택</span></label>
+      <textarea id="memo" rows="3" maxlength="1000" placeholder="안 써도 됩니다"></textarea>
     </div>
 
     <button type="button" class="del" id="del" hidden>이 날 기록 지우기</button>
@@ -203,15 +186,11 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     <h2 id="hist-h">최근 기록</h2>
     <div class="stats">
       <div><b id="sStreak">0</b><span>연속 기록(일)</span></div>
-      <div><b id="sRule">-</b><span>규칙 지킨 날</span></div>
-      <div><b id="sFomo">-</b><span>최근 7회 포모 평균</span></div>
+      <div><b id="sMonth">0</b><span>이번 달 기록(일)</span></div>
+      <div><b id="sAll">0</b><span>전체 기록(일)</span></div>
     </div>
     <div class="log" id="log"></div>
     <button type="button" class="more" id="logMore" hidden></button>
-  </section>
-
-  <section aria-label="규칙 흔들림 분석">
-    <div id="analysis"></div>
   </section>
 
   <section aria-labelledby="bak-h" id="backup" hidden>
@@ -230,7 +209,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
 <script>
 (function () {
-  var FOMO = ["없음", "약함", "보통", "강함", "극심"];
+  var FOMO = ["없음", "약함", "보통", "강함", "극심"]; /* 예전 기록의 포모 강도를 목록과 CSV에 보여 줄 때만 씀 */
   var ASSETS = [
     { k: "tqqq", name: "TQQQ", c: "var(--tqqq)", outLabel: "SGOV 대기",
       rebuy: "종가가 200일선×1.01 위에서 3일 연속 마감하면 다시 삽니다.",
@@ -245,7 +224,10 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   /* P1 운용 규칙 문서(2026-11-09 갱신)의 마지막 신호 */
   var DEFAULT_POS = { tqqq: "out", btc: "out", gold: "in" };
   var P1_OUT = { tqqq: "2026-11-02", btc: "2026-10-14" };
-  /* 2026-12-04 이후 잠시 BTC 대신 PDBC를 기록했다. 그 기간 기록의 pos.pdbc는 대기 일수 계산에만 쓴다. */
+  /* 모멘텀 포지션 비중(1~10) 기본값: P1 비중 40/20/30을 10분의 1로 */
+  var DEFAULT_W = { tqqq: 4, btc: 2, gold: 3 };
+  var NSTK = 4; /* 개별 포지션 칸 수 */
+  /* 2026-12-04 무렵 잠시 BTC 대신 PDBC를 기록했다. 그 기간 기록에는 pos.btc가 없고, 비트코인 대기 일수는 그 날들을 건너뛰고 센다. */
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -254,7 +236,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   function shift(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return ymd(d); }
   function diff(a, b) { return Math.round((parse(a) - parse(b)) / 86400000); }
 
-  var LOCAL = !(window.claude && window.claude.use), KEY = "trend-diary-v1";
+  var LOCAL = !(window.claude && window.claude.use), KEY = "trend-diary-v1"; /* 이름을 투자일기로 바꿨지만 기존 기록을 그대로 읽도록 저장 키는 유지 */
   function readLocal() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function localDb() {
     function put(fn) { try { var o = readLocal(); fn(o); localStorage.setItem(KEY, JSON.stringify(o)); return Promise.resolve(); } catch (e) { return Promise.reject(e); } }
@@ -280,19 +262,42 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
   function setStatus(t, err) { var s = $("status"); s.textContent = t; s.classList.toggle("err", !!err); }
 
+  function emptyStocks() { var a = []; for (var i = 0; i < NSTK; i++) a.push({ name: "", w: 1 }); return a; }
+  function fixStocks(list) {
+    var out = emptyStocks();
+    (Array.isArray(list) ? list : []).slice(0, NSTK).forEach(function (x, i) {
+      if (!x) return;
+      out[i] = { name: String(x.name || ""), w: Math.min(10, Math.max(1, +x.w || 1)) };
+    });
+    return out;
+  }
+  /* 앞선 기록에서 가장 가까운 값을 이어받는다 (자산마다 따로: 예전 기록엔 비중·개별 포지션이 없음) */
   function blank(date) {
-    var pos = Object.assign({}, DEFAULT_POS), best = null;
-    entries.forEach(function (e, d) { if (d < date && (!best || d > best)) best = d; });
-    var prev = best && entries.get(best).pos;
-    if (prev) ASSETS.forEach(function (a) { if (prev[a.k]) pos[a.k] = prev[a.k]; });
-    return { fomo: null, pos: pos, rule: null, memo: "" };
+    var pos = Object.assign({}, DEFAULT_POS), w = Object.assign({}, DEFAULT_W), stocks = null;
+    var dates = Array.from(entries.keys()).filter(function (d) { return d < date; }).sort().reverse();
+    var gotPos = {}, gotW = {};
+    dates.forEach(function (d) {
+      var e = entries.get(d), p = e.pos || {}, pw = e.w || {};
+      ASSETS.forEach(function (a) {
+        if (!gotPos[a.k] && p[a.k]) { pos[a.k] = p[a.k]; gotPos[a.k] = 1; }
+        if (!gotW[a.k] && pw[a.k]) { w[a.k] = pw[a.k]; gotW[a.k] = 1; }
+      });
+      if (!stocks && Array.isArray(e.stocks)) stocks = e.stocks;
+    });
+    return { pos: pos, w: w, stocks: fixStocks(stocks), memo: "" };
   }
   function loadForm() {
     var e = entries.get(cur);
     form = e ? JSON.parse(JSON.stringify(e)) : blank(cur);
     if (!form.pos) form.pos = {};
-    if (e) { var b = blank(cur).pos; ASSETS.forEach(function (a) { if (!form.pos[a.k]) form.pos[a.k] = b[a.k]; }); }
+    if (!form.w) form.w = {};
+    if (e) {
+      var b = blank(cur);
+      ASSETS.forEach(function (a) { if (!form.pos[a.k]) form.pos[a.k] = b.pos[a.k]; if (!form.w[a.k]) form.w[a.k] = b.w[a.k]; });
+      form.stocks = Array.isArray(form.stocks) ? fixStocks(form.stocks) : b.stocks;
+    } else form.stocks = fixStocks(form.stocks);
   }
+  function typing() { var a = document.activeElement; return !!a && (a.id === "memo" || (a.tagName === "INPUT" && a.type === "text")); }
 
   function outSince(k) {
     var dates = Array.from(entries.keys()).filter(function (d) { return d < cur; }).sort().reverse();
@@ -318,189 +323,54 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     $("dateLabel").innerHTML = (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WD[d.getDay()] + ")<small>" +
       (ago === 0 ? "오늘" : ago === 1 ? "어제" : ago + "일 전") + (entries.has(cur) ? " · 기록함" : " · 아직 기록 없음") + "</small>";
     $("next").disabled = cur >= today;
-    press($("fomo"), form.fomo);
-    press($("rule"), form.rule);
     if (document.activeElement !== $("memo")) $("memo").value = form.memo || "";
-    var anyOut = false;
     ASSETS.forEach(function (a) {
       var row = $("pos-" + a.k), st = form.pos[a.k] || "in";
       press(row.querySelector(".seg"), st);
+      var wv = form.w[a.k] || DEFAULT_W[a.k], rg = row.querySelector("input[type=range]");
+      if (+rg.value !== wv) rg.value = wv;
+      row.querySelector("output").textContent = wv;
       var sub = row.querySelector(".sub");
       if (st === "out") {
-        anyOut = true;
         var n = diff(cur, outSince(a.k)) + 1;
         sub.innerHTML = "<b>" + a.outLabel + " <span class='num'>" + n + "</span>일째</b> · " + a.rebuy;
       } else sub.textContent = a.sell;
     });
-    var r = $("remind");
-    r.hidden = !anyOut;
-    var loud = (form.fomo || 0) >= 3;
-    r.classList.toggle("loud", loud);
-    $("remindSub").textContent = loud
-      ? "지금 사면 규칙을 버리는 것입니다. 추세가 돌아오면 규칙이 다시 사 줍니다. 그 사이 놓치는 구간은 큰 하락을 피한 값입니다."
-      : "추세가 돌아오면 규칙이 다시 사 줍니다. 그 사이 놓치는 구간은 큰 하락을 피한 값입니다.";
+    form.stocks.forEach(function (x, i) {
+      var row = $("stk-" + i), t = row.querySelector("input[type=text]"), rg = row.querySelector("input[type=range]");
+      if (document.activeElement !== t) t.value = x.name;
+      if (+rg.value !== x.w) rg.value = x.w;
+      row.querySelector("output").textContent = x.w;
+      row.classList.toggle("off", !x.name.trim());
+    });
     var del = $("del");
     del.hidden = !entries.has(cur);
     del.classList.remove("sure"); del.textContent = "이 날 기록 지우기";
   }
 
   function summary(e) {
-    var parts = [];
+    var parts = [], p = e.pos || {}, w = e.w || {};
+    ASSETS.forEach(function (a) {
+      if (!p[a.k]) return;
+      parts.push(a.name + " " + (p[a.k] === "out" ? "매도" : "보유") + (w[a.k] ? " " + w[a.k] : ""));
+    });
+    var st = (e.stocks || []).filter(function (x) { return x && String(x.name || "").trim(); })
+      .map(function (x) { return String(x.name).trim() + " " + x.w; });
+    if (st.length) parts.push(st.join(", "));
+    /* 예전 기록의 포모·규칙 */
     if (e.fomo != null) parts.push("포모 " + FOMO[e.fomo]);
-    if (e.feelings && e.feelings.length) parts.push(e.feelings.join(" "));
     if (e.rule === "broke") parts.push("규칙 어김");
     return parts.join(" · ") || "기록";
   }
 
   var logOpen = false;
-  // ───── 규칙 흔들림 분석 ─────
-  // 우연히 이만큼 겹칠 확률 (피셔 정확검정, 단측)
-  function chance(eH, eN, uH, uN) {
-    function lf(n) { var v = 0; for (var i = 2; i <= n; i++) v += Math.log(i); return v; }
-    function lc(n, k) { return lf(n) - lf(k) - lf(n - k); }
-    var N = eN + uN, K = eH + uH, p = 0;
-    for (var x = eH; x <= Math.min(K, eN); x++) {
-      if (K - x > uN) continue;
-      p += Math.exp(lc(K, x) + lc(N - K, eN - x) - lc(N, eN));
-    }
-    return p;
-  }
-  function pct(x) { return Math.round(x * 100) + "%"; }
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-
-  // 날짜별 "대기(현금) 며칠째"를 TQQQ·비트코인 중 긴 쪽으로 계산
-  function waitDays() {
-    var out = {}, startOf = {}, dates = Array.from(entries.keys()).sort();
-    dates.forEach(function (d, i) {
-      var p = entries.get(d).pos || {}, best = 0;
-      ["tqqq", "btc", "pdbc"].forEach(function (k) {
-        if (k === "pdbc" && p.btc) return;
-        if (p[k] === "out") {
-          if (!startOf[k]) startOf[k] = (i === 0 && P1_OUT[k] && P1_OUT[k] < d) ? P1_OUT[k] : d;
-          best = Math.max(best, diff(d, startOf[k]) + 1);
-        } else startOf[k] = null;
-      });
-      out[d] = best;
-    });
-    return out;
-  }
-
-  function renderAnalysis() {
-    var box = $("analysis"), all = Array.from(entries.keys()).sort();
-    if (!loaded) { box.innerHTML = "<p class='muted'>기록을 불러오는 중입니다.</p>"; return; }
-    var ruled = all.filter(function (d) { return entries.get(d).rule; });
-    var broke = ruled.filter(function (d) { return entries.get(d).rule === "broke"; });
-    if (all.length < 7) {
-      box.innerHTML = "<p class='muted'>기록이 7일 이상 쌓이면 분석이 나옵니다. 현재 " + all.length + "일</p>";
-      return;
-    }
-    var found = [], bstats = [];
-    var wait = waitDays(), h = "<p class='muted'>기록 " + all.length + "일 · 규칙 체크 " + ruled.length + "일 · 어긴 날 " + broke.length + "일" +
-      (all.length < 30 ? " (기록이 적어 아직은 참고용)" : "") + "</p>";
-    function avg(arr) { return arr.length ? arr.reduce(function (a, b) { return a + b; }, 0) / arr.length : null; }
-    function f1(v) { return v == null ? "-" : (Math.round(v * 10) / 10).toString(); }
-    function rate(arr) { return arr.length ? pct(avg(arr)) : "-"; }
-
-    // 1) 포모가 커지는 때: 대기 기간별 평균 포모 (표는 보여 주지 않고 요약 한 줄에만 씀)
-    var buckets = [["보유 중", 0, 0], ["대기 1~7일", 1, 7], ["대기 8~30일", 8, 30], ["대기 31일+", 31, 1e9]];
-    buckets.forEach(function (b) {
-      var fs = [];
-      all.forEach(function (d) {
-        var w = wait[d], e = entries.get(d);
-        if (w < b[1] || w > b[2]) return;
-        if (e.fomo != null) fs.push(e.fomo);
-      });
-      bstats.push({ name: b[0], n: fs.length, f: avg(fs) });
-    });
-
-    // 2) 어긴 날 vs 지킨 날
-    if (broke.length && broke.length < ruled.length) {
-      var g = { b: { f: [], w: [] }, k: { f: [], w: [] } };
-      ruled.forEach(function (d) {
-        var e = entries.get(d), x = e.rule === "broke" ? g.b : g.k;
-        if (e.fomo != null) x.f.push(e.fomo);
-        x.w.push(wait[d]);
-      });
-      h += "<div class='an-sub'>규칙 어긴 날의 공통점</div><table class='an-table'><tr><th></th><th>어긴 날</th><th>지킨 날</th></tr>" +
-        "<tr><td>평균 포모</td><td>" + f1(avg(g.b.f)) + "</td><td>" + f1(avg(g.k.f)) + "</td></tr>" +
-        "<tr><td>평균 대기 일수</td><td>" + f1(avg(g.b.w)) + "</td><td>" + f1(avg(g.k.w)) + "</td></tr></table>";
-    }
-
-    // 3) 규칙을 흔드는 신호: 신호가 있던 날의 당일/1일 뒤/2일 뒤 규칙 어김 비율
-    if (broke.length >= 2) {
-      var LAG = ["당일", "다음 날", "2일 뒤"];
-      var sig = [
-        { n: "포모 보통 이상", k: function (e) { return e.fomo != null; }, on: function (e) { return e.fomo >= 2; } },
-        { n: "포모 강함", k: function (e) { return e.fomo != null; }, on: function (e) { return e.fomo >= 3; } },
-        { n: "TQQQ 대기 중", k: function () { return true; }, on: function (e) { return (e.pos || {}).tqqq === "out"; } },
-        { n: "비트코인 대기 중", k: function (e) { return !!(e.pos || {}).btc; }, on: function (e) { return e.pos.btc === "out"; } },
-        { n: "대기 30일 넘음", k: function () { return true; }, on: function (e, d) { return wait[d] > 30; } },
-        { n: "월요일", k: function () { return true; }, on: function (e, d) { return parse(d).getDay() === 1; } }
-      ];
-      sig.forEach(function (f) {
-        var best = null;
-        for (var lag = 0; lag <= 2; lag++) {
-          var eN = 0, eH = 0, uN = 0, uH = 0;
-          all.forEach(function (d) {
-            var e = entries.get(d), t = entries.get(shift(d, lag));
-            if (!f.k(e) || !t || !t.rule) return;
-            var hit = t.rule === "broke";
-            if (f.on(e, d)) { eN++; if (hit) eH++; } else { uN++; if (hit) uH++; }
-          });
-          if (eN < 3 || uN < 3 || eH < 2) continue;
-          var rE = eH / eN, rU = uH / uN, df = rE - rU;
-          if (df >= 0.15 && chance(eH, eN, uH, uN) < 0.05 && (!best || df > best.df))
-            best = { n: f.n, lag: lag, eN: eN, eH: eH, uN: uN, uH: uH, rE: rE, rU: rU, df: df };
-        }
-        if (best) found.push(best);
-      });
-      found.sort(function (a, b) { return b.df - a.df; });
-      // 신호가 있을 때만 목록을 보여줌 (없을 때는 위 요약 한 줄이 안내)
-      if (found.length) h += "<div class='an-sub'>규칙을 흔드는 신호</div>";
-      found.slice(0, 6).forEach(function (x) {
-        h += "<div class='an-item'><div class='t'>" + esc(x.n) + "<em>" + LAG[x.lag] + " 규칙 어김</em></div>" +
-          "<div class='s'>이런 날 " + x.eN + "번 중 " + x.eH + "번(" + pct(x.rE) + ") " + LAG[x.lag] + " 어김 · 아닌 날은 " +
-          x.uN + "번 중 " + x.uH + "번(" + pct(x.rU) + ")</div>" +
-          "<div class='an-bar'><i style='width:" + pct(x.rE) + "'></i><b style='left:" + pct(x.rU) + "'></b></div></div>";
-      });
-      if (found.length) h += "<p class='muted'>주황 막대는 그 신호가 있던 날의 규칙 어김 비율, 세로선은 없던 날의 비율입니다. 함께 나타난 정도일 뿐 원인을 확정하지는 않습니다.</p>";
-    } else if (broke.length) {
-      h += "<p class='muted'>어긴 날이 2일 이상 쌓이면 어떤 신호가 먼저 나타났는지 찾아 드립니다.</p>";
-    }
-    // 요약 한 줄: 가장 강한 신호 → 포모가 가장 큰 대기 구간 → 기본 문구
-    var sum, top = found[0], LAGS = ["그날", "다음 날", "2일 뒤"];
-    if (top) {
-      sum = "'" + top.n + "'인 날 " + LAGS[top.lag] + " 규칙을 어길 때가 가장 많습니다 (" + pct(top.rE) + ", 평소 " + pct(top.rU) + ").";
-    } else {
-      var hi = null, base = bstats[0];
-      bstats.forEach(function (b) { if (b.n >= 3 && b.f != null && (!hi || b.f > hi.f)) hi = b; });
-      if (hi && hi !== base && hi.f >= 1.5 && (!base.n || base.f == null || hi.f - base.f >= 0.5)) {
-        sum = hi.name + " 구간에서 포모가 가장 큽니다 (평균 " + f1(hi.f) + "). 이때가 가장 조심할 때입니다.";
-      } else if (ruled.length && !broke.length) {
-        sum = "규칙 체크 " + ruled.length + "일 동안 한 번도 어기지 않았습니다.";
-      } else if (ruled.length) {
-        sum = "규칙 지킨 날 " + (ruled.length - broke.length) + "/" + ruled.length + "일. 아직 뚜렷한 흔들림 신호는 없습니다.";
-      } else {
-        sum = "아직 뚜렷한 흔들림 신호는 없습니다. '오늘 규칙대로 했나요?'를 체크하면 더 정확해집니다.";
-      }
-    }
-    var cut = h.indexOf("</p>") + 4;
-    box.innerHTML = h.slice(0, cut) + "<p class='an-sum'>" + esc(sum) + "</p>" + h.slice(cut);
-  }
-
   function renderHistory() {
-    renderAnalysis();
     var s = 0, d = entries.has(today) ? today : shift(today, -1);
     while (entries.has(d)) { s++; d = shift(d, -1); }
     $("sStreak").textContent = s;
-    var kept = 0, ruled = 0, dates = Array.from(entries.keys()).sort().reverse(), fs = [];
-    dates.forEach(function (k) {
-      var e = entries.get(k);
-      if (e.rule) { ruled++; if (e.rule === "kept") kept++; }
-      if (e.fomo != null && fs.length < 7) fs.push(e.fomo);
-    });
-    $("sRule").textContent = ruled ? kept + "/" + ruled : "-";
-    $("sFomo").textContent = fs.length ? (fs.reduce(function (a, b) { return a + b; }, 0) / fs.length).toFixed(1) : "-";
+    var dates = Array.from(entries.keys()).sort().reverse(), ym = today.slice(0, 7);
+    $("sMonth").textContent = dates.filter(function (k) { return k.slice(0, 7) === ym; }).length;
+    $("sAll").textContent = dates.length;
 
     var log = $("log"), more = $("logMore"); log.textContent = "";
     more.hidden = dates.length <= 3;
@@ -508,7 +378,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     if (!dates.length) {
       var p = document.createElement("p"); p.className = "empty";
       p.textContent = failed ? "기록을 불러오지 못했습니다." : loaded
-        ? "아직 기록이 없습니다. 위에서 포모 강도나 규칙을 한 번 누르면 첫 기록이 저장됩니다."
+        ? "아직 기록이 없습니다. 위에서 무엇이든 입력하면 첫 기록이 저장됩니다."
         : "기록을 불러오는 중입니다.";
       log.appendChild(p); return;
     }
@@ -516,8 +386,10 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
       var e = entries.get(k), b = document.createElement("button"), a = document.createElement("span"), c = document.createElement("span");
       b.type = "button"; b.dataset.date = k;
       a.className = "d"; a.textContent = k + " (" + WD[parse(k).getDay()] + ")";
-      c.textContent = summary(e) + (e.memo ? " · " + e.memo : "");
-      b.appendChild(a); b.appendChild(c); log.appendChild(b);
+      c.textContent = summary(e);
+      b.appendChild(a); b.appendChild(c);
+      if (e.memo) { var m = document.createElement("span"); m.className = "m"; m.textContent = e.memo; b.appendChild(m); }
+      log.appendChild(b);
     });
   }
 
@@ -555,20 +427,30 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   ASSETS.forEach(function (a) {
     var row = document.createElement("div"); row.className = "row"; row.id = "pos-" + a.k;
     row.innerHTML = "<div class='line'><div class='name'><span class='dot' style='--c:" + a.c + "'></span>" + a.name +
-      "</div><div class='seg' data-asset='" + a.k + "'><button type='button' data-v='in'>보유</button><button type='button' data-v='out'>매도</button></div></div><div class='sub'></div>";
+      "</div><div class='seg' data-asset='" + a.k + "'><button type='button' data-v='in'>보유</button><button type='button' data-v='out'>매도</button></div></div>" +
+      "<label class='wt'><span>비중</span><input type='range' min='1' max='10' step='1' data-asset='" + a.k + "' aria-label='" + a.name + " 비중'><output>" + DEFAULT_W[a.k] + "</output></label>" +
+      "<div class='sub'></div>";
     $("pos").appendChild(row);
   });
+  for (var si = 0; si < NSTK; si++) {
+    var srow = document.createElement("div"); srow.className = "row off"; srow.id = "stk-" + si;
+    srow.innerHTML = "<input type='text' maxlength='40' data-i='" + si + "' placeholder='종목 " + (si + 1) + "' aria-label='종목 " + (si + 1) + "' autocomplete='off'>" +
+      "<input type='range' min='1' max='10' step='1' value='1' data-i='" + si + "' aria-label='종목 " + (si + 1) + " 비중'><output>1</output>";
+    $("stk").appendChild(srow);
+  }
 
-  document.querySelectorAll(".seg[data-field]").forEach(function (box) {
-    box.addEventListener("click", function (ev) {
-      var b = ev.target.closest("button"); if (!b) return;
-      var f = box.dataset.field, v = f === "fomo" ? +b.dataset.v : b.dataset.v;
-      form[f] = form[f] === v ? null : v; changed();
-    });
-  });
   $("pos").addEventListener("click", function (ev) {
     var b = ev.target.closest("button"); if (!b) return;
     form.pos[b.parentNode.dataset.asset] = b.dataset.v; changed();
+  });
+  $("pos").addEventListener("input", function (ev) {
+    var t = ev.target; if (t.type !== "range") return;
+    form.w[t.dataset.asset] = +t.value; changed();
+  });
+  $("stk").addEventListener("input", function (ev) {
+    var t = ev.target, x = form.stocks[+t.dataset.i]; if (!x) return;
+    if (t.type === "range") x.w = +t.value; else x.name = t.value;
+    changed();
   });
   $("memo").addEventListener("input", function () { form.memo = $("memo").value; changed(); });
   $("prev").addEventListener("click", function () { go(shift(cur, -1)); });
@@ -601,7 +483,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
       snap.docs.forEach(function (doc) { var e = doc.data(); if (e) entries.set(doc.id, e); });
       var first = !loaded; loaded = true;
       if (first || !$("status").classList.contains("err")) setStatus(entries.has(today) ? "오늘 기록함" : "오늘 기록 전");
-      if (document.activeElement !== $("memo")) { loadForm(); renderForm(); }
+      if (!typing()) { loadForm(); renderForm(); }
       renderHistory();
     }, function () {
       clearTimeout(slow); loaded = true; failed = true;
@@ -638,24 +520,28 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     if (timer) saveNow();
     var POS = { "in": "보유", out: "매도" }, RULE = { kept: "지켰다", broke: "어겼다" };
     function cell(v) { v = v == null ? "" : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var rows = [["날짜", "포모점수", "포모", "TQQQ", "비트코인", "금", "규칙", "메모"]];
+    var head = ["날짜", "TQQQ", "TQQQ비중", "비트코인", "비트코인비중", "금", "금비중"];
+    for (var i = 1; i <= NSTK; i++) head.push("종목" + i, "종목" + i + "비중");
+    var rows = [head.concat(["메모", "포모(예전)", "규칙(예전)"])];
     Array.from(entries.keys()).sort().forEach(function (d) {
-      var e = entries.get(d), p = e.pos || {};
-      rows.push([d, e.fomo, FOMO[e.fomo], POS[p.tqqq], POS[p.btc], POS[p.gold], RULE[e.rule], e.memo]);
+      var e = entries.get(d), p = e.pos || {}, w = e.w || {}, r = [d];
+      ASSETS.forEach(function (a) { r.push(POS[p[a.k]], w[a.k]); });
+      for (var i = 0; i < NSTK; i++) { var x = (e.stocks || [])[i]; var nm = x && String(x.name || "").trim(); r.push(nm || "", nm ? x.w : ""); }
+      rows.push(r.concat([e.memo, FOMO[e.fomo], RULE[e.rule]]));
     });
-    download("\ufeff" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n", "text/csv;charset=utf-8", "trend-diary-" + today + ".csv");
+    download("\ufeff" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n", "text/csv;charset=utf-8", "invest-diary-" + today + ".csv");
     $("bakMsg").textContent = entries.size + "일치 기록을 CSV로 내보냈습니다.";
   });
   $("exp").addEventListener("click", function () {
     if (timer) saveNow();
     var o = {}; entries.forEach(function (e, d) { o[d] = e; });
     /* 휴대폰 공유 창을 열어 "Drive에 저장"을 고르게 한다. 안드로이드 크롬이 .json 공유를 막아서 확장자만 .txt */
-    var name = "trend-diary-backup-" + today + ".txt", text = JSON.stringify(o, null, 1), n = entries.size, file = null;
+    var name = "invest-diary-backup-" + today + ".txt", text = JSON.stringify(o, null, 1), n = entries.size, file = null;
     try { file = new File([text], name, { type: "text/plain" }); } catch (e) {}
     function done(msg) { try { localStorage.setItem(BK, today); } catch (e) {} renderBakInfo(); $("bakMsg").textContent = n + msg; }
     function asFile() { download(text, "text/plain", name); done("일치 기록을 백업 파일로 내려받았습니다."); }
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: "추세추종 일기 백업" }).then(function () {
+      navigator.share({ files: [file], title: "투자일기 백업" }).then(function () {
         done("일치 기록을 공유 창으로 보냈습니다.");
       }, function (e) { if (e && e.name === "AbortError") $("bakMsg").textContent = "백업을 취소했습니다."; else asFile(); });
     } else asFile();
