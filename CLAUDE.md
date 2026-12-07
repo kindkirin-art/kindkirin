@@ -27,7 +27,7 @@ GitHub Pages는 `claude/diary-app-p9cjwg` 브랜치의 루트(`/`)를 서비스�
 | 페이지 | 파일 | 주소 |
 |---|---|---|
 | 두통일기 | `headache-diary/index.html` | https://kindkirin-art.github.io/kindkirin/headache-diary/ |
-| 추세추종 일기 | `trend-diary/index.html` | https://kindkirin-art.github.io/kindkirin/trend-diary/ |
+| 투자일기 (옛 이름: 추세추종 일기) | `trend-diary/index.html` | https://kindkirin-art.github.io/kindkirin/trend-diary/ |
 
 - 일기 페이지를 고쳐 달라는 요청을 받으면, 세션에 배정된 브랜치만으로는 웹주소에 반영되지 않는다는 점을
   사용자에게 알리고 `claude/diary-app-p9cjwg`에 반영할지 확인한다.
@@ -37,10 +37,14 @@ GitHub Pages는 `claude/diary-app-p9cjwg` 브랜치의 루트(`/`)를 서비스�
 - 각 페이지는 파일 하나로 동작하고, 기록은 사용자의 브라우저(localStorage)에만 저장된다.
 - 푸시 후 반영까지 1~4분 걸린다.
 
-### 추세추종 일기의 P1 연동
+### 투자일기의 P1 연동
 
-- 포지션 줄은 P1 ver1 자산을 따른다: TQQQ(`tqqq`), 비트코인(`btc`), 금(`gold`). 각 줄의 매도/재매수 문구는
+- 2026-12-08에 추세추종 일기에서 투자일기로 이름을 바꿨다. 폴더(`trend-diary/`)와 localStorage 키(`trend-diary-v1`)는
+  기존 주소와 기록을 지키려고 그대로 둔다.
+- 화면: 모멘텀 포지션(보유/매도 + 비중 1~10 슬라이더, `w`), 개별 포지션(종목 4칸 + 비중 1~10, `stocks`), 투자 메모(3줄).
+  '오늘 규칙대로 했나요?'(`rule`), 포모 강도(`fomo`), 규칙 흔들림 분석은 없앴다. 예전 기록의 `rule`/`fomo`는 지우지 않고
+  목록과 CSV에만 보여 준다.
+- 모멘텀 포지션 줄은 P1 ver1 자산을 따른다: TQQQ(`tqqq`), 비트코인(`btc`), 금(`gold`). 각 줄의 매도/재매수 문구는
   ver1 규칙을 옮긴 고정 문구이고, 페이지는 시세를 가져오지 않는다.
-- 2026-12-04 무렵 잠시 비트코인 대신 PDBC를 기록한 날에는 `pos.pdbc`만 있고 `pos.btc`가 없다. 지우지 않고,
-  분석의 대기 일수 계산에만 쓴다. 비트코인 대기 일수는 그 날들을 건너뛰고 이어서 센다.
-- P1 규칙이 다시 바뀌면 `ASSETS`, `DEFAULT_POS`, `P1_OUT`, CSV 열, 분석의 자산 신호를 함께 고친다.
+- 2026-12-04 무렵 잠시 비트코인 대신 PDBC를 기록한 날에는 `pos.pdbc`만 있고 `pos.btc`가 없다. 지우지 않는다. 비트코인 대기 일수는 그 날들을 건너뛰고 이어서 센다.
+- P1 규칙이 다시 바뀌면 `ASSETS`, `DEFAULT_POS`, `DEFAULT_W`, `P1_OUT`, CSV 열을 함께 고친다.
