@@ -209,7 +209,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
 <script>
 (function () {
-  var FOMO = ["없음", "약함", "보통", "강함", "극심"]; /* 예전 기록의 포모 강도를 목록과 CSV에 보여 줄 때만 씀 */
+  var FOMO = ["없음", "약함", "보통", "강함", "극심"]; /* 예전 기록의 포모 강도를 CSV에 내보낼 때만 씀 */
   var ASSETS = [
     { k: "tqqq", name: "TQQQ", c: "var(--tqqq)", outLabel: "SGOV 대기",
       rebuy: "종가가 200일선×1.01 위에서 3일 연속 마감하면 다시 삽니다.",
@@ -360,8 +360,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     var st = (e.stocks || []).filter(function (x) { return x && String(x.name || "").trim(); })
       .map(function (x) { return String(x.name).trim() + " " + x.w; });
     if (st.length) parts.push(st.join(", "));
-    /* 예전 기록의 포모·규칙 */
-    if (e.fomo != null) parts.push("포모 " + FOMO[e.fomo]);
+    /* 예전 기록의 규칙 어김 (포모는 목록에 보이지 않음) */
     if (e.rule === "broke") parts.push("규칙 어김");
     return parts.join(" · ") || "기록";
   }
