@@ -24,7 +24,7 @@
   --on-accent: #ffffff;
   --tqqq: #3b5ba9;
   --gold: #b08a1e;
-  --btc: #c4622d;
+  --pdbc: #9a4a36;
   --good: #2f7a4f;
   --warn: #a8641a;
   --bad: #b23b3b;
@@ -36,13 +36,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #12161d; --surface: #1a2029; --fg: #e4e8ef; --muted: #9aa3b2; --line: #2b3340;
-    --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --btc: #e88a55;
+    --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --pdbc: #e08a74;
     --good: #6cc495; --warn: #e0a35a; --bad: #e57a7a; --chip-bg: #232b37; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #12161d; --surface: #1a2029; --fg: #e4e8ef; --muted: #9aa3b2; --line: #2b3340;
-  --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --btc: #e88a55;
+  --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --pdbc: #e08a74;
   --good: #6cc495; --warn: #e0a35a; --bad: #e57a7a; --chip-bg: #232b37; color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -214,20 +214,23 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     { k: "tqqq", name: "TQQQ", c: "var(--tqqq)", outLabel: "SGOV 대기",
       rebuy: "종가가 200일선×1.01 위에서 3일 연속 마감하면 다시 삽니다.",
       sell: "종가가 200일선×0.99 아래에서 2일 연속 마감하면 팝니다." },
-    { k: "btc", name: "비트코인", c: "var(--btc)", outLabel: "원화 대기",
-      rebuy: "업비트 종가가 30일선×1.02 위에서 마감하면 다시 삽니다.",
-      sell: "업비트 종가가 30일선×0.98 아래에서 마감하면 팝니다." },
+    { k: "pdbc", name: "PDBC", c: "var(--pdbc)", outLabel: "SGOV 대기",
+      rebuy: "월말 DBC 수정종가가 10개월선×1.05 위에서 마감하면 다음 거래일에 다시 삽니다.",
+      sell: "월말 DBC 수정종가가 10개월선×0.95 아래에서 마감하면 팝니다. 12월 분배락으로 PDBC 시세가 떨어져도 매도 신호가 아닙니다." },
     { k: "gold", name: "금", c: "var(--gold)", outLabel: "매도",
       rebuy: "월말 종가가 12개월선×1.05 위에서 2개월 연속 마감하면 다시 삽니다.",
       sell: "기본은 계속 보유합니다." }
   ];
   /* P1 운용 규칙 문서(2026-11-09 갱신)의 마지막 신호 */
-  var DEFAULT_POS = { tqqq: "out", btc: "out", gold: "in" };
-  var P1_OUT = { tqqq: "2026-11-02", btc: "2026-10-14" };
+  /* 2026-12-08 사용자 요청으로 비트코인 줄을 P1 ver2의 PDBC로 바꿈. PDBC 신호는 2026-01 말 매수 후 보유 */
+  var DEFAULT_POS = { tqqq: "out", pdbc: "in", gold: "in" };
+  var P1_OUT = { tqqq: "2026-11-02" };
   /* 모멘텀 포지션 비중(1~10) 기본값: P1 비중 40/20/30을 10분의 1로 */
-  var DEFAULT_W = { tqqq: 4, btc: 2, gold: 3 };
+  var DEFAULT_W = { tqqq: 4, pdbc: 2, gold: 3 };
+  /* 예전 기록에 있는 자산까지 포함한 이름 (목록 요약용). 비트코인을 기록한 날에는 pos.btc만 있다 */
+  var NAMES = [["tqqq", "TQQQ"], ["btc", "비트코인"], ["pdbc", "PDBC"], ["gold", "금"]];
   var NSTK = 4; /* 개별 포지션 칸 수 */
-  /* 2026-12-04 무렵 잠시 BTC 대신 PDBC를 기록했다. 그 기간 기록에는 pos.btc가 없고, 비트코인 대기 일수는 그 날들을 건너뛰고 센다. */
+  /* 비트코인을 기록하던 날(2026-12-08 이전 대부분)에는 pos.pdbc가 없고, PDBC 대기 일수는 그 날들을 건너뛰고 센다. */
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -304,7 +307,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     var start = cur, reachedFirst = true;
     for (var i = 0; i < dates.length; i++) {
       var p = entries.get(dates[i]).pos || {};
-      if (!p[k]) continue; /* 그 자산이 없던 시기(ver2 기간의 비트코인)는 건너뜀 */
+      if (!p[k]) continue; /* 그 자산을 기록하지 않던 날은 건너뜀 */
       if (p[k] === "out") start = dates[i]; else { reachedFirst = false; break; }
     }
     if (reachedFirst && P1_OUT[k] && P1_OUT[k] < start) start = P1_OUT[k];
@@ -350,9 +353,9 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 
   function summary(e) {
     var parts = [], p = e.pos || {}, w = e.w || {};
-    ASSETS.forEach(function (a) {
-      if (!p[a.k]) return;
-      parts.push(a.name + " " + (p[a.k] === "out" ? "매도" : "보유") + (w[a.k] ? " " + w[a.k] : ""));
+    NAMES.forEach(function (a) {
+      if (!p[a[0]]) return;
+      parts.push(a[1] + " " + (p[a[0]] === "out" ? "매도" : "보유") + (w[a[0]] ? " " + w[a[0]] : ""));
     });
     var st = (e.stocks || []).filter(function (x) { return x && String(x.name || "").trim(); })
       .map(function (x) { return String(x.name).trim() + " " + x.w; });
@@ -520,14 +523,14 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     if (timer) saveNow();
     var POS = { "in": "보유", out: "매도" }, RULE = { kept: "지켰다", broke: "어겼다" };
     function cell(v) { v = v == null ? "" : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var head = ["날짜", "TQQQ", "TQQQ비중", "비트코인", "비트코인비중", "금", "금비중"];
+    var head = ["날짜", "TQQQ", "TQQQ비중", "PDBC", "PDBC비중", "금", "금비중"];
     for (var i = 1; i <= NSTK; i++) head.push("종목" + i, "종목" + i + "비중");
-    var rows = [head.concat(["메모", "포모(예전)", "규칙(예전)"])];
+    var rows = [head.concat(["메모", "비트코인(예전)", "비트코인비중(예전)", "포모(예전)", "규칙(예전)"])];
     Array.from(entries.keys()).sort().forEach(function (d) {
       var e = entries.get(d), p = e.pos || {}, w = e.w || {}, r = [d];
       ASSETS.forEach(function (a) { r.push(POS[p[a.k]], w[a.k]); });
       for (var i = 0; i < NSTK; i++) { var x = (e.stocks || [])[i]; var nm = x && String(x.name || "").trim(); r.push(nm || "", nm ? x.w : ""); }
-      rows.push(r.concat([e.memo, FOMO[e.fomo], RULE[e.rule]]));
+      rows.push(r.concat([e.memo, POS[p.btc], w.btc, FOMO[e.fomo], RULE[e.rule]]));
     });
     download("\ufeff" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n", "text/csv;charset=utf-8", "invest-diary-" + today + ".csv");
     $("bakMsg").textContent = entries.size + "일치 기록을 CSV로 내보냈습니다.";
