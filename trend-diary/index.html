@@ -114,6 +114,7 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
 }
 .stk input[type="text"]:focus-visible, input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .stk .row.off input[type="range"], .stk .row.off output { opacity: .35; }
+.stk input[type="range"]:disabled { cursor: not-allowed; }
 
 .remind { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 2px; }
 .remind p:first-child { font-family: var(--display); font-size: 16px; font-weight: 700; line-height: 1.4; }
@@ -349,7 +350,9 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
       if (document.activeElement !== t) t.value = x.name;
       if (+rg.value !== x.w) rg.value = x.w;
       row.querySelector("output").textContent = x.w;
-      row.classList.toggle("off", !x.name.trim());
+      var none = !x.name.trim();
+      row.classList.toggle("off", none);
+      rg.disabled = none; /* 종목을 적어야 비중을 움직일 수 있다 */
     });
     var del = $("del");
     del.hidden = !entries.has(cur);
@@ -441,7 +444,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   for (var si = 0; si < NSTK; si++) {
     var srow = document.createElement("div"); srow.className = "row off"; srow.id = "stk-" + si;
     srow.innerHTML = "<input type='text' maxlength='40' data-i='" + si + "' placeholder='종목 " + (si + 1) + "' aria-label='종목 " + (si + 1) + "' autocomplete='off'>" +
-      "<input type='range' min='1' max='10' step='1' value='1' data-i='" + si + "' aria-label='종목 " + (si + 1) + " 비중'><output>1</output>";
+      "<input type='range' min='1' max='10' step='1' value='1' disabled data-i='" + si + "' aria-label='종목 " + (si + 1) + " 비중'><output>1</output>";
     $("stk").appendChild(srow);
   }
 
@@ -451,7 +454,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   });
   $("stk").addEventListener("input", function (ev) {
     var t = ev.target, x = form.stocks[+t.dataset.i]; if (!x) return;
-    if (t.type === "range") x.w = +t.value; else x.name = t.value;
+    if (t.type === "range") { if (!x.name.trim()) return; x.w = +t.value; } else x.name = t.value;
     changed();
   });
   $("memo").addEventListener("input", function () { form.memo = $("memo").value; changed(); });
