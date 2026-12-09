@@ -102,9 +102,8 @@ header { display: flex; flex-direction: column; gap: 14px; }
 .pos .sub { font-size: 13px; color: var(--muted); }
 .pos .sub b { color: var(--fg); }
 
-.wt { display: grid; grid-template-columns: auto 1fr 2.2em; align-items: center; gap: 10px; }
-.wt > span:first-child { font-size: 13px; color: var(--muted); }
-.wt output, .stk output { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.pos .pw { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13.5px; color: var(--muted); }
+.stk output { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
 input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--accent); background: transparent; }
 .stk { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .stk .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 2.2em; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
@@ -235,8 +234,9 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   /* 2026-12-09 사용자 요청: 대기 자산을 BOXX로, BOXX 줄 추가, 순서 TQQQ·금·PDBC·이더리움·BOXX */
   var DEFAULT_POS = { tqqq: "out", gold: "in", pdbc: "in", eth: "out", boxx: "in" };
   var P1_OUT = { tqqq: "2026-11-02", eth: "2026-11-05" };
-  /* 모멘텀 포지션 비중(1~10) 기본값: P1 ver2 비중 TQQQ 40, 금 30, PDBC 10, 이더리움 10, BOXX 10을 10분의 1로 */
-  var DEFAULT_W = { tqqq: 4, gold: 3, pdbc: 1, eth: 1, boxx: 1 };
+  /* 모멘텀 포지션 목표 비중(%): 아티팩트 "P1 모멘텀 ver2" 기준, 표시만 한다 (2026-12-09 슬라이더 삭제).
+     예전 기록의 w(1~10 슬라이더 값)는 지우지 않지만 화면에는 쓰지 않는다. */
+  var P1_W = { tqqq: 40, gold: 30, pdbc: 10, eth: 10, boxx: 10 };
   /* 예전 기록에 있는 자산까지 포함한 이름 (목록 요약용). 비트코인을 기록한 날에는 pos.btc만 있다 */
   var NAMES = [["tqqq", "TQQQ"], ["gold", "금"], ["btc", "비트코인"], ["pdbc", "PDBC"], ["eth", "이더리움"], ["boxx", "BOXX"]];
   var NSTK = 4; /* 개별 포지션 칸 수 */
@@ -286,27 +286,25 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   }
   /* 앞선 기록에서 가장 가까운 값을 이어받는다 (자산마다 따로: 예전 기록엔 비중·개별 포지션이 없음) */
   function blank(date) {
-    var pos = Object.assign({}, DEFAULT_POS), w = Object.assign({}, DEFAULT_W), stocks = null;
+    var pos = Object.assign({}, DEFAULT_POS), stocks = null;
     var dates = Array.from(entries.keys()).filter(function (d) { return d < date; }).sort().reverse();
-    var gotPos = {}, gotW = {};
+    var gotPos = {};
     dates.forEach(function (d) {
-      var e = entries.get(d), p = e.pos || {}, pw = e.w || {};
+      var e = entries.get(d), p = e.pos || {};
       ASSETS.forEach(function (a) {
         if (!gotPos[a.k] && p[a.k]) { pos[a.k] = p[a.k]; gotPos[a.k] = 1; }
-        if (!gotW[a.k] && pw[a.k]) { w[a.k] = pw[a.k]; gotW[a.k] = 1; }
       });
       if (!stocks && Array.isArray(e.stocks)) stocks = e.stocks;
     });
-    return { pos: pos, w: w, stocks: fixStocks(stocks), memo: "" };
+    return { pos: pos, stocks: fixStocks(stocks), memo: "" };
   }
   function loadForm() {
     var e = entries.get(cur);
     form = e ? JSON.parse(JSON.stringify(e)) : blank(cur);
     if (!form.pos) form.pos = {};
-    if (!form.w) form.w = {};
     if (e) {
       var b = blank(cur);
-      ASSETS.forEach(function (a) { if (!form.pos[a.k]) form.pos[a.k] = b.pos[a.k]; if (!form.w[a.k]) form.w[a.k] = b.w[a.k]; });
+      ASSETS.forEach(function (a) { if (!form.pos[a.k]) form.pos[a.k] = b.pos[a.k]; });
       form.stocks = Array.isArray(form.stocks) ? fixStocks(form.stocks) : b.stocks;
     } else form.stocks = fixStocks(form.stocks);
   }
@@ -340,9 +338,6 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     ASSETS.forEach(function (a) {
       var row = $("pos-" + a.k), st = form.pos[a.k] || "in";
       press(row.querySelector(".seg"), st);
-      var wv = form.w[a.k] || DEFAULT_W[a.k], rg = row.querySelector("input[type=range]");
-      if (+rg.value !== wv) rg.value = wv;
-      row.querySelector("output").textContent = wv;
       var sub = row.querySelector(".sub");
       if (st === "out") {
         var n = diff(cur, outSince(a.k)) + 1;
@@ -362,10 +357,10 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   }
 
   function summary(e) {
-    var parts = [], p = e.pos || {}, w = e.w || {};
+    var parts = [], p = e.pos || {};
     NAMES.forEach(function (a) {
       if (!p[a[0]]) return;
-      parts.push(a[1] + " " + (p[a[0]] === "out" ? "매도" : "보유") + (w[a[0]] ? " " + w[a[0]] : ""));
+      parts.push(a[1] + " " + (p[a[0]] === "out" ? "매도" : "보유"));
     });
     var st = (e.stocks || []).filter(function (x) { return x && String(x.name || "").trim(); })
       .map(function (x) { return String(x.name).trim() + " " + x.w; });
@@ -439,8 +434,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   ASSETS.forEach(function (a) {
     var row = document.createElement("div"); row.className = "row"; row.id = "pos-" + a.k;
     row.innerHTML = "<div class='line'><div class='name'><span class='dot' style='--c:" + a.c + "'></span>" + a.name +
-      "</div><div class='seg' data-asset='" + a.k + "'><button type='button' data-v='in'>보유</button><button type='button' data-v='out'>매도</button></div></div>" +
-      "<label class='wt'><span>비중</span><input type='range' min='1' max='10' step='1' data-asset='" + a.k + "' aria-label='" + a.name + " 비중'><output>" + DEFAULT_W[a.k] + "</output></label>" +
+      " <span class='pw'>" + P1_W[a.k] + "%</span></div><div class='seg' data-asset='" + a.k + "'><button type='button' data-v='in'>보유</button><button type='button' data-v='out'>매도</button></div></div>" +
       "<div class='sub'></div>";
     $("pos").appendChild(row);
   });
@@ -454,10 +448,6 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   $("pos").addEventListener("click", function (ev) {
     var b = ev.target.closest("button"); if (!b) return;
     form.pos[b.parentNode.dataset.asset] = b.dataset.v; changed();
-  });
-  $("pos").addEventListener("input", function (ev) {
-    var t = ev.target; if (t.type !== "range") return;
-    form.w[t.dataset.asset] = +t.value; changed();
   });
   $("stk").addEventListener("input", function (ev) {
     var t = ev.target, x = form.stocks[+t.dataset.i]; if (!x) return;
@@ -533,14 +523,14 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     var POS = { "in": "보유", out: "매도" }, RULE = { kept: "지켰다", broke: "어겼다" };
     function cell(v) { v = v == null ? "" : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
     var head = ["날짜"];
-    ASSETS.forEach(function (a) { head.push(a.name, a.name + "비중"); });
+    ASSETS.forEach(function (a) { head.push(a.name); });
     for (var i = 1; i <= NSTK; i++) head.push("종목" + i, "종목" + i + "비중");
-    var rows = [head.concat(["메모", "비트코인(예전)", "비트코인비중(예전)", "포모(예전)", "규칙(예전)"])];
+    var rows = [head.concat(["메모", "비트코인(예전)", "포모(예전)", "규칙(예전)"])];
     Array.from(entries.keys()).sort().forEach(function (d) {
-      var e = entries.get(d), p = e.pos || {}, w = e.w || {}, r = [d];
-      ASSETS.forEach(function (a) { r.push(POS[p[a.k]], w[a.k]); });
+      var e = entries.get(d), p = e.pos || {}, r = [d];
+      ASSETS.forEach(function (a) { r.push(POS[p[a.k]]); });
       for (var i = 0; i < NSTK; i++) { var x = (e.stocks || [])[i]; var nm = x && String(x.name || "").trim(); r.push(nm || "", nm ? x.w : ""); }
-      rows.push(r.concat([e.memo, POS[p.btc], w.btc, FOMO[e.fomo], RULE[e.rule]]));
+      rows.push(r.concat([e.memo, POS[p.btc], FOMO[e.fomo], RULE[e.rule]]));
     });
     download("\ufeff" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n", "text/csv;charset=utf-8", "invest-diary-" + today + ".csv");
     $("bakMsg").textContent = entries.size + "일치 기록을 CSV로 내보냈습니다.";
