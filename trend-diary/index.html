@@ -26,6 +26,7 @@
   --gold: #b08a1e;
   --pdbc: #9a4a36;
   --eth: #2a7f8a;
+  --boxx: #5f7f6e;
   --good: #2f7a4f;
   --warn: #a8641a;
   --bad: #b23b3b;
@@ -37,13 +38,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #12161d; --surface: #1a2029; --fg: #e4e8ef; --muted: #9aa3b2; --line: #2b3340;
-    --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --pdbc: #e08a74; --eth: #6cc3cc;
+    --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --pdbc: #e08a74; --eth: #6cc3cc; --boxx: #8fb3a0;
     --good: #6cc495; --warn: #e0a35a; --bad: #e57a7a; --chip-bg: #232b37; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #12161d; --surface: #1a2029; --fg: #e4e8ef; --muted: #9aa3b2; --line: #2b3340;
-  --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --pdbc: #e08a74; --eth: #6cc3cc;
+  --accent: #8fb0e6; --on-accent: #12161d; --tqqq: #7f9ae0; --gold: #d9b44a; --pdbc: #e08a74; --eth: #6cc3cc; --boxx: #8fb3a0;
   --good: #6cc495; --warn: #e0a35a; --bad: #e57a7a; --chip-bg: #232b37; color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -212,28 +213,32 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
 (function () {
   var FOMO = ["없음", "약함", "보통", "강함", "극심"]; /* 예전 기록의 포모 강도를 CSV에 내보낼 때만 씀 */
   var ASSETS = [
-    { k: "tqqq", name: "TQQQ", c: "var(--tqqq)", outLabel: "SGOV 대기",
+    { k: "tqqq", name: "TQQQ", c: "var(--tqqq)", outLabel: "BOXX 대기",
       rebuy: "종가가 200일선×1.01 위에서 3일 연속 마감하면 다시 삽니다.",
       sell: "종가가 200일선×0.99 아래에서 2일 연속 마감하면 팝니다." },
-    { k: "pdbc", name: "PDBC", c: "var(--pdbc)", outLabel: "SGOV 대기",
+    { k: "gold", name: "금", c: "var(--gold)", outLabel: "BOXX 대기",
+      rebuy: "월말 종가가 12개월선×1.05 위에서 2개월 연속 마감하면 다시 삽니다.",
+      sell: "기본은 계속 보유합니다." },
+    { k: "pdbc", name: "PDBC", c: "var(--pdbc)", outLabel: "BOXX 대기",
       rebuy: "월말 DBC 수정종가가 10개월선×1.05 위에서 마감하면 다음 거래일에 다시 삽니다.",
       sell: "월말 DBC 수정종가가 10개월선×0.95 아래에서 마감하면 팝니다. 12월 분배락으로 PDBC 시세가 떨어져도 매도 신호가 아닙니다." },
     { k: "eth", name: "이더리움", c: "var(--eth)", outLabel: "원화 대기",
       rebuy: "업비트 종가가 20일선×1.02 위에서 마감하면 바로 다시 삽니다.",
       sell: "업비트 종가가 20일선×0.98 아래에서 마감하면 팝니다." },
-    { k: "gold", name: "금", c: "var(--gold)", outLabel: "매도",
-      rebuy: "월말 종가가 12개월선×1.05 위에서 2개월 연속 마감하면 다시 삽니다.",
-      sell: "기본은 계속 보유합니다." }
+    { k: "boxx", name: "BOXX", c: "var(--boxx)", outLabel: "매도",
+      rebuy: "BOXX는 매매 없이 보유하는 자산입니다.",
+      sell: "매매 없이 보유합니다. TQQQ·금·PDBC가 매도되면 그 몫도 여기서 기다립니다." }
   ];
   /* P1 운용 규칙 문서의 마지막 신호 */
   /* 2026-12-08 사용자 요청으로 비트코인 줄을 P1 ver2의 PDBC로 바꿈. PDBC 신호는 2026-01 말 매수 후 보유 */
   /* 2026-12-09 사용자 요청으로 PDBC 아래에 이더리움 추가 (P1 ver2: 업비트 일봉 20일선 2%, 2026-11-05 매도) */
-  var DEFAULT_POS = { tqqq: "out", pdbc: "in", eth: "out", gold: "in" };
+  /* 2026-12-09 사용자 요청: 대기 자산을 BOXX로, BOXX 줄 추가, 순서 TQQQ·금·PDBC·이더리움·BOXX */
+  var DEFAULT_POS = { tqqq: "out", gold: "in", pdbc: "in", eth: "out", boxx: "in" };
   var P1_OUT = { tqqq: "2026-11-02", eth: "2026-11-05" };
-  /* 모멘텀 포지션 비중(1~10) 기본값: P1 ver2 비중 TQQQ 40, PDBC 10, 이더리움 10, 금 30을 10분의 1로 */
-  var DEFAULT_W = { tqqq: 4, pdbc: 1, eth: 1, gold: 3 };
+  /* 모멘텀 포지션 비중(1~10) 기본값: P1 ver2 비중 TQQQ 40, 금 30, PDBC 10, 이더리움 10, BOXX 10을 10분의 1로 */
+  var DEFAULT_W = { tqqq: 4, gold: 3, pdbc: 1, eth: 1, boxx: 1 };
   /* 예전 기록에 있는 자산까지 포함한 이름 (목록 요약용). 비트코인을 기록한 날에는 pos.btc만 있다 */
-  var NAMES = [["tqqq", "TQQQ"], ["btc", "비트코인"], ["pdbc", "PDBC"], ["eth", "이더리움"], ["gold", "금"]];
+  var NAMES = [["tqqq", "TQQQ"], ["gold", "금"], ["btc", "비트코인"], ["pdbc", "PDBC"], ["eth", "이더리움"], ["boxx", "BOXX"]];
   var NSTK = 4; /* 개별 포지션 칸 수 */
   /* 비트코인을 기록하던 날(2026-12-08 이전 대부분)에는 pos.pdbc가 없고, PDBC 대기 일수는 그 날들을 건너뛰고 센다. */
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
