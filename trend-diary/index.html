@@ -223,8 +223,8 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
       rebuy: "월말 DBC 수정종가가 10개월선×1.05 위에서 마감하면 다음 거래일에 다시 삽니다.",
       sell: "월말 DBC 수정종가가 10개월선×0.95 아래에서 마감하면 팝니다. 12월 분배락으로 PDBC 시세가 떨어져도 매도 신호가 아닙니다." },
     { k: "eth", name: "이더리움", c: "var(--eth)", outLabel: "원화 대기",
-      rebuy: "업비트 종가가 20일선×1.02 위에서 마감하면 바로 다시 삽니다.",
-      sell: "업비트 종가가 20일선×0.98 아래에서 마감하면 팝니다." },
+      rebuy: "업비트 원화 종가가 30일선×1.05 위에서 마감하면 바로 다시 삽니다.",
+      sell: "업비트 원화 종가가 30일선×0.95 아래에서 마감하면 바로 팝니다." },
     { k: "boxx", name: "BOXX", c: "var(--boxx)", outLabel: "매도",
       rebuy: "BOXX는 매매 없이 보유하는 자산입니다.",
       sell: "매매 없이 보유합니다. TQQQ·금·PDBC가 매도되면 그 몫도 여기서 기다립니다." }
@@ -233,8 +233,9 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   /* 2026-12-08 사용자 요청으로 비트코인 줄을 P1 ver2의 PDBC로 바꿈. PDBC 신호는 2026-01 말 매수 후 보유 */
   /* 2026-12-09 사용자 요청으로 PDBC 아래에 이더리움 추가 (P1 ver2: 업비트 일봉 20일선 2%, 2026-11-05 매도) */
   /* 2026-12-09 사용자 요청: 대기 자산을 BOXX로, BOXX 줄 추가, 순서 TQQQ·금·PDBC·이더리움·BOXX */
+  /* 2026-12-11 사용자 요청: 이더리움 규칙을 30일선 5% 밴드(하루 확인)로 변경, 새 규칙 기준 매도일 2026-10-12 */
   var DEFAULT_POS = { tqqq: "out", gold: "in", pdbc: "in", eth: "out", boxx: "in" };
-  var P1_OUT = { tqqq: "2026-11-02", eth: "2026-11-05" };
+  var P1_OUT = { tqqq: "2026-11-02", eth: "2026-10-12" };
   /* 모멘텀 포지션 목표 비중(%): 아티팩트 "P1 모멘텀 ver2" 기준, 표시만 한다 (2026-12-09 슬라이더 삭제).
      예전 기록의 w(1~10 슬라이더 값)는 지우지 않지만 화면에는 쓰지 않는다. */
   var P1_W = { tqqq: 40, gold: 30, pdbc: 10, eth: 10, boxx: 10 };
