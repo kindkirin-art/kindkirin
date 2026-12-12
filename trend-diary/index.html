@@ -216,7 +216,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
     { k: "tqqq", name: "TQQQ", c: "var(--tqqq)", outLabel: "BOXX 대기",
       rebuy: "종가가 200일선×1.01 위에서 3일 연속 마감하면 다시 삽니다.",
       sell: "종가가 200일선×0.99 아래에서 2일 연속 마감하면 팝니다." },
-    { k: "gold", name: "금", c: "var(--gold)", outLabel: "BOXX 대기",
+    { k: "gold", name: "금", c: "var(--gold)", outLabel: "원화 MMF 대기",
       rebuy: "월말 종가가 12개월선×1.05 위에서 2개월 연속 마감하면 다시 삽니다.",
       sell: "월말 원화 금 값이 12개월선×0.95 아래에서 2개월 연속 마감하면 팝니다." },
     { k: "pdbc", name: "PDBC", c: "var(--pdbc)", outLabel: "BOXX 대기",
@@ -233,6 +233,7 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   /* 2026-12-11 사용자 요청: 이더리움 규칙을 30일선 5% 밴드(하루 확인)로 변경, 새 규칙 기준 매도일 2026-10-12 */
   /* 2026-12-12 사용자 결정: BOXX 10%를 PDBC로 옮겨 40/30/20/10. BOXX 줄은 없애고(대기 자산으로만 씀),
      예전 기록의 pos.boxx는 지우지 않고 목록 요약(NAMES)과 CSV의 "BOXX(예전)" 열에만 보여 준다. */
+  /* 2026-12-12 사용자 결정: 금 매도 몫은 BOXX가 아니라 원화 머니마켓(MMF)에 둔다. */
   var DEFAULT_POS = { tqqq: "out", gold: "in", pdbc: "in", eth: "out" };
   var P1_OUT = { tqqq: "2026-11-02", eth: "2026-10-12" };
   /* 모멘텀 포지션 목표 비중(%): 아티팩트 "P1 모멘텀 ver2" 기준, 표시만 한다 (2026-12-09 슬라이더 삭제).
