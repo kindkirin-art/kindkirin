@@ -57,7 +57,6 @@ if __name__ == "__main__":
         sl[col] = s.reindex(idx).ffill() / s.reindex(idx).ffill().iloc[0]
         swap = lambda w: {(col if k == "GLD" else k): v for k, v in w.items()}
         curves[f"P1 gold {name}"] = pb.portfolio(*map(swap, P1))
-    curves["P2"] = pb.portfolio(*pb.PORTS["P2 TQQQ50/BTC30/SGOV20"])
     curves = pd.DataFrame(curves)
     for a, b in [("1999-01-04", None), ("1999-01-04", "2002-12-31"), ("2003-01-01", "2009-12-31"),
                  ("2010-01-01", "2017-12-31"), ("2018-01-01", None), ("2016-11-07", None)]:

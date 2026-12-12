@@ -1,4 +1,4 @@
-"""Compare P1, P1 with monthly 10-month SMA gold filter, and P2 (long 1999~ and 10y with BTC from start)."""
+"""Compare P1 and P1 with monthly 10-month SMA gold filter (long 1999~ and 10y with BTC from start)."""
 import pandas as pd
 import portfolio_long as pb
 import gold_monthly_filter as gm
@@ -9,9 +9,8 @@ idx = pb.sleeves.index
 pb.sleeves["G10"] = g10.reindex(idx).ffill() / g10.reindex(idx).ffill().iloc[0]
 rs.SL = pb.sleeves
 P1 = pb.PORTS["P1 TQQQ40/Gold30/BTC20/SGOV10"]
-P2 = pb.PORTS["P2 TQQQ50/BTC30/SGOV20"]
 sw = lambda w: {("G10" if k == "GLD" else k): v for k, v in w.items()}
-NAMES = {"P1": P1, "P1 gold 10M": tuple(map(sw, P1)), "P2": P2}
+NAMES = {"P1": P1, "P1 gold 10M": tuple(map(sw, P1))}
 
 
 def metrics(x):
@@ -51,4 +50,4 @@ if __name__ == "__main__":
         yr.index = yr.index.year
         print((yr * 100).round(1).T.to_string())
         wins = (yr["P1 gold 10M"] > yr["P1"]).sum()
-        print(f"  P1 gold 10M beats P1 in {wins}/{len(yr)} years; P2 beats P1 in {(yr['P2'] > yr['P1']).sum()}/{len(yr)}")
+        print(f"  P1 gold 10M beats P1 in {wins}/{len(yr)} years")

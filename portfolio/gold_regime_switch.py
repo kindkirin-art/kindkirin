@@ -1,12 +1,12 @@
 """P1 with gold-regime switching.
 
-Gold above its monthly 10-month SMA (month-end decision) -> P1 weights, else P2 weights:
+Gold above its monthly 10-month SMA (month-end decision) -> P1 weights, else gold-off weights:
   2018~      : gold ON  TQQQ_SW 40 / Gold 30 / BTC 20 / SGOV 10
                gold OFF TQQQ_SW 50 / BTC 30 / SGOV 20
   1999~2017  : BTC weight goes to TQQQ_SW -> ON 60/30/0/10, OFF 80/0/0/20
 Rebalanced at every regime change (month-end close, 0.1% on turnover) and at each year end
 (no cost, as in the other portfolio tests).
-Also the inverse: P2 by default, switch to P1 while gold is BELOW its 10-month SMA.
+fixed() runs a fixed-weight portfolio on the same engine; other scripts import it.
 """
 import pandas as pd
 import portfolio_long as pb
@@ -15,7 +15,7 @@ import gold_monthly_filter as gm
 FEE = 0.001
 SL = pb.sleeves
 ON_PRE, ON_POST = pb.PORTS["P1 TQQQ40/Gold30/BTC20/SGOV10"]
-OFF_PRE, OFF_POST = pb.PORTS["P2 TQQQ50/BTC30/SGOV20"]
+OFF_PRE, OFF_POST = ({"TQQQ_SW": 0.8, "SGOV": 0.2}, {"TQQQ_SW": 0.5, "BTC": 0.3, "SGOV": 0.2})
 
 
 def regime_portfolio(held, start="1999-01-04", switch=pb.SWITCH):
@@ -59,12 +59,9 @@ if __name__ == "__main__":
     for label, start, switch in [("Long 1999~ (BTC from 2018)", "1999-01-04", pb.SWITCH),
                                  ("10y 2016-11~ (BTC from start, like portfolio_10y.py)", "2016-11-07", "2016-11-07")]:
         sw, n = regime_portfolio(held, start, switch)
-        inv, _ = regime_portfolio(1 - held, start, switch)     # P2 base, gold below SMA -> P1
         curves = pd.DataFrame({
             "P1 (gold B&H)": fixed(ON_PRE, ON_POST, start, switch),
             "P1 gold-off -> 50/30/20": sw,
-            "P2 gold-off -> P1": inv,
-            "P2": fixed(OFF_PRE, OFF_POST, start, switch),
         })
         print(f"\n=== {label}: regime switches {n}")
         periods = [(start, None)] + ([("1999-01-04", "2002-12-31"), ("2003-01-01", "2009-12-31"),

@@ -3,7 +3,6 @@
 As in the long backtest before 2018, the BTC weight goes to TQQQ switching:
   A  = TQQQ 60 / gold held 30 / SGOV 10
   E  = TQQQ 60 / gold KRW monthly SMA12 5% band 2-month filter 30 / SGOV 10
-  P2 = TQQQ 80 / SGOV 20
 US trading-day calendar; blocks of BLOCK trading days drawn jointly (TQQQ, SCHD, gold, FX, US/KRW cash).
 TQQQ before 2010 is synthetic (3x QQQ/NDX with costs).
 """
@@ -59,8 +58,7 @@ def portfolios(A, start="2000-01-03"):
                 units = v * w / sl[i]
         return out
 
-    return {"A": port([tq, goldk, sgov], [.6, .3, .1]), "E": port([tq, goldE, sgov], [.6, .3, .1]),
-            "P2": port([tq, sgov], [.8, .2])}
+    return {"A": port([tq, goldk, sgov], [.6, .3, .1]), "E": port([tq, goldE, sgov], [.6, .3, .1])}
 
 
 def metrics(x, yrs):
@@ -85,7 +83,7 @@ if __name__ == "__main__":
           {k: tuple(round(float(v), 3) for v in metrics(x, yrs_act)) for k, x in act.items()})
     n = int((YEARS + WARM) * TD)
     rng = np.random.default_rng(7)
-    res = {k: [] for k in ("A", "E", "P2")}
+    res = {k: [] for k in ("A", "E")}
     for _ in range(NPATH):
         out = portfolios(sample_path(rng, n))
         for k in res:
@@ -98,11 +96,9 @@ if __name__ == "__main__":
         for k in res:
             v = np.percentile(res[k][:, j], q)
             print(f"  {k:3s} " + "  ".join((f"{x:7.1%}" if j < 2 else f"{x:6.2f}") for x in v))
-    A, E, P = res["A"], res["E"], res["P2"]
+    A, E = res["A"], res["E"]
     print("Head-to-head:")
     print(f"  E vs A : CAGR {(E[:,0]>A[:,0]).mean():.0%}  MDD {(E[:,1]>A[:,1]).mean():.0%}  Sharpe {(E[:,2]>A[:,2]).mean():.0%}")
-    print(f"  P2 vs A: CAGR {(P[:,0]>A[:,0]).mean():.0%}  MDD {(P[:,1]>A[:,1]).mean():.0%}  Sharpe {(P[:,2]>A[:,2]).mean():.0%}")
-    print(f"  P2 vs E: CAGR {(P[:,0]>E[:,0]).mean():.0%}  MDD {(P[:,1]>E[:,1]).mean():.0%}  Sharpe {(P[:,2]>E[:,2]).mean():.0%}")
     print("Tail risk:")
     for k in res:
         v = res[k]

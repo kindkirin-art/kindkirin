@@ -1,15 +1,15 @@
-"""Block-bootstrap comparison of A (original P1, KRW), E (optimised P1, KRW) and P2 (KRW).
+"""Block-bootstrap comparison of A (original P1, KRW) and E (optimised P1, KRW).
 
 Data (daily calendar incl. weekends, 2014-09 ~ 2026-11; base window limited by BTC history):
 TQQQ, SCHD, US T-bill, gold (USD), USD/KRW, BTC-USD, BTC/KRW (Upbit spliced), KRW short rate.
 Blocks of BLOCK calendar days (multiple of 7 -> weekdays/holidays preserved) are drawn jointly for all
 assets and chained into a synthetic path; strategies are re-run on each path:
 - TQQQ switching: SMA200 (trading days), 1% band, buy 3 / sell 2, SCHD ladder, fee 0.1%, USD cash.
-- BTC A/P2: BTC-USD SMA120 (calendar days), 1% band, fee 0.1%, USD cash.
+- BTC A: BTC-USD SMA120 (calendar days), 1% band, fee 0.1%, USD cash.
 - BTC E: BTC/KRW SMA30, 2% band, fee 0.05%, KRW cash.
-- Gold A/P2: held. Gold E: KRW gold month-end vs SMA12 (months), 5% band, 2-month confirm, KRW cash.
+- Gold A: held. Gold E: KRW gold month-end vs SMA12 (months), 5% band, 2-month confirm, KRW cash.
 Everything is valued in KRW; annual rebalancing at each synthetic year's last US trading day.
-P1 = TQQQ 40 / Gold 30 / BTC 20 / SGOV 10, P2 = TQQQ 50 / BTC 30 / SGOV 20.
+P1 = TQQQ 40 / Gold 30 / BTC 20 / SGOV 10.
 """
 import sys
 import numpy as np
@@ -161,8 +161,7 @@ def portfolios(A, start="2000-01-01"):
         return out, stock[w0:]
 
     return {"A": port([tq, goldk, btcA, sgov], [.4, .3, .2, .1]),
-            "E": port([tq, goldE, btcE, sgov], [.4, .3, .2, .1]),
-            "P2": port([tq, btcA, sgov], [.5, .3, .2])}
+            "E": port([tq, goldE, btcE, sgov], [.4, .3, .2, .1])}
 
 
 def metrics(eq, stock):
@@ -192,7 +191,7 @@ if __name__ == "__main__":
     act = portfolios(RA[-n:], start=cal[-n])
     print("Actual last 10y:", {k: tuple(round(v, 3) for v in metrics(*act[k])) for k in act})
     rng = np.random.default_rng(42)
-    res = {k: [] for k in ("A", "E", "P2")}
+    res = {k: [] for k in ("A", "E")}
     for p in range(NPATH):
         out = portfolios(sample_path(rng, n))
         for k in res:
@@ -206,11 +205,9 @@ if __name__ == "__main__":
             v = np.percentile(res[k][:, j], q)
             print(f"  {k:3s} " + "  ".join(f"{x:7.1%}" if j < 2 else f"{x:6.2f}" for x in v)
                   + f"   mean {res[k][:, j].mean():.1%}" if j < 2 else f"  {k:3s} " + "  ".join(f"{x:6.2f}" for x in v))
-    A, E, P = res["A"], res["E"], res["P2"]
+    A, E = res["A"], res["E"]
     print("\nHead-to-head (share of paths):")
     print(f"  E CAGR > A: {(E[:,0] > A[:,0]).mean():.0%}   E MDD better than A: {(E[:,1] > A[:,1]).mean():.0%}   E Sharpe > A: {(E[:,2] > A[:,2]).mean():.0%}")
-    print(f"  P2 CAGR > A: {(P[:,0] > A[:,0]).mean():.0%}  P2 MDD better than A: {(P[:,1] > A[:,1]).mean():.0%}  P2 Sharpe > A: {(P[:,2] > A[:,2]).mean():.0%}")
-    print(f"  P2 CAGR > E: {(P[:,0] > E[:,0]).mean():.0%}  P2 MDD better than E: {(P[:,1] > E[:,1]).mean():.0%}  P2 Sharpe > E: {(P[:,2] > E[:,2]).mean():.0%}")
     print("\nTail risk:")
     for k in res:
         v = res[k]

@@ -20,7 +20,6 @@ import backtest as bt
 START, END, FEE, BAND = "2016-11-07", bt.END, 0.001, 0.01
 PORTS = {
     "P1 TQQQ40/Gold30/BTC20/SGOV10": {"TQQQ_SW": 0.4, "GLD": 0.3, "BTC": 0.2, "SGOV": 0.1},
-    "P2 TQQQ50/BTC30/SGOV20": {"TQQQ_SW": 0.5, "BTC": 0.3, "SGOV": 0.2},
 }
 
 px = yf.download(["GLD", "SGOV", "BIL", "BTC-USD", "QQQ"], start="2015-01-01", end=END,

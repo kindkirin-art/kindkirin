@@ -90,8 +90,7 @@ if __name__ == "__main__":
     pb.sleeves["GOLD_T"] = gt.reindex(pb.sleeves.index).ffill() / gt.reindex(pb.sleeves.index).ffill().iloc[0]
     P1 = pb.PORTS["P1 TQQQ40/Gold30/BTC20/SGOV10"]
     swap = lambda w: {("GOLD_T" if k == "GLD" else k): v for k, v in w.items()}
-    curves = pd.DataFrame({"P1 gold B&H": pb.portfolio(*P1), "P1 gold MA200 band1%": pb.portfolio(*map(swap, P1)),
-                           "P2": pb.portfolio(*pb.PORTS["P2 TQQQ50/BTC30/SGOV20"])})
+    curves = pd.DataFrame({"P1 gold B&H": pb.portfolio(*P1), "P1 gold MA200 band1%": pb.portfolio(*map(swap, P1))})
     for a in ("1999-01-04", "2016-11-07", "2018-01-01"):
         print(f"\nPortfolio from {a}")
         for c in curves:

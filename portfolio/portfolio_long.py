@@ -4,7 +4,6 @@ Same sleeves/rules as portfolio_10y.py (TQQQ switching 1% band, BTC 120MA 1% ban
 year-end rebalancing, 0.1% trading cost inside sleeves, idle cash earns T-bills).
 Before 2018 the BTC weight is given to the TQQQ switching sleeve:
   P1: 1999~2017 TQQQ 60 / Gold 30 / SGOV 10  -> 2018~ TQQQ 40 / Gold 30 / BTC 20 / SGOV 10
-  P2: 1999~2017 TQQQ 80 / SGOV 20            -> 2018~ TQQQ 50 / BTC 30 / SGOV 20
 (switch at the 2017 year-end rebalance)
 
 Data splices
@@ -28,8 +27,6 @@ START, END, FEE, BAND, SWITCH = "1999-01-04", bt.END, 0.001, 0.01, "2017-12-01"
 PORTS = {
     "P1 TQQQ40/Gold30/BTC20/SGOV10": ({"TQQQ_SW": 0.6, "GLD": 0.3, "SGOV": 0.1},
                                       {"TQQQ_SW": 0.4, "GLD": 0.3, "BTC": 0.2, "SGOV": 0.1}),
-    "P2 TQQQ50/BTC30/SGOV20": ({"TQQQ_SW": 0.8, "SGOV": 0.2},
-                               {"TQQQ_SW": 0.5, "BTC": 0.3, "SGOV": 0.2}),
 }
 
 px = yf.download(["GLD", "GC=F", "SGOV", "BIL", "^IRX", "BTC-USD"], start="1997-01-01", end=END,
