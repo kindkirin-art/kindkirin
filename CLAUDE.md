@@ -20,11 +20,7 @@ ver1(TQQQ 40 / 금 30 / 비트코인 20 / SGOV 10)은 아티팩트 "P1 모멘텀
   나면 분할을 멈추고 보유분도 BOXX로 옮긴다.
 - 사용자가 다시 바꾸자고 하기 전에는 비트코인을 P1 자산으로 다루지 않는다.
 - 신호 알림은 claude.ai 예약 작업 3개가 보낸다: TQQQ(평일 06:05 KST), PDBC·금 월봉(매월 1일 07:43), 이더리움(매일 09:07,
-  비트코인 재매수 신호는 참고 한 줄만). 추세 소멸 점검 예약이 하나 더 있다(매년 12월 28일 07:23).
-- 추세 소멸 점검(2026-12-13 채택): 매년 연말 리밸런싱 때 1회, ① 연속 휩쏘 TQQQ 20 / 금 3 / PDBC 3 / ETH 7회 이상 또는
-  ② 최근 N년 필터 순효과가 TQQQ 5년 QQQ 대비 -50% / 금 10년 -30% / PDBC 10년 -25% / ETH 2년 -50% 이하면 경보.
-  첫 경보는 기록만, 같은 자산 2년 연속이면 그 비중 절반을 대기 자산으로. 필터를 끄고 보유로 바꾸지 않는다.
-  계산은 `claude/backtest`의 `portfolio/trend_meta_check.py`, 근거는 그 폴더 README의 "추세 소멸" 절.
+  비트코인 재매수 신호는 참고 한 줄만).
 - 백테스트 코드는 `claude/backtest` 브랜치의 `portfolio/`에 있다. ver2 근거는 그 폴더 `README.md`의 PDBC·ETH 절과
   `eth_test.py`, `eth_lowturn_test.py`, `pdbc_dist_test.py`, `p1v2_no_boxx.py`(BOXX 10 → PDBC 20 비교)다.
 
