@@ -1,0 +1,35 @@
+
+== TQQQ
+ win 3y: share of months spread<=0 56%, now -10%/yr | fwd3y spread: after neg +4% (n=236) vs pos -12%; corr(sp,fsp) -0.10; corr(trail REL, fwd REL) -0.23; fwd REL/yr after neg +18.3% vs pos -3.5%
+ win 5y: share of months spread<=0 47%, now +58%/yr | fwd3y spread: after neg -1% (n=202) vs pos -1%; corr(sp,fsp) -0.12; corr(trail REL, fwd REL) -0.25; fwd REL/yr after neg +18.2% vs pos +1.8%
+  neg spells (long win): 1992-07-31~1992-07-31 min -1%; 1992-09-30~2000-10-31 min -299%; 2007-06-29~2008-09-30 min -69%; 2013-10-31~2015-08-31 min -66%; 2015-10-30~2018-11-30 min -37%; 2019-02-28~2020-02-28 min -28%; 2020-04-30~2020-10-30 min -32%; 2021-01-29~2021-06-30 min -19%
+
+== GOLD_KRW
+ win 5y: share of months spread<=0 47%, now +10%/yr | fwd5y spread: after neg +1% (n=102) vs pos -3%; corr(sp,fsp) -0.18; corr(trail REL, fwd REL) +0.00; fwd REL/yr after neg -1.2% vs pos +0.2%
+ win 10y: share of months spread<=0 23%, now +0%/yr | fwd5y spread: after neg -0% (n=42) vs pos +0%; corr(sp,fsp) -0.18; corr(trail REL, fwd REL) +0.00; fwd REL/yr after neg +2.9% vs pos -0.4%
+  neg spells (long win): 1992-06-30~1992-06-30 min -0%; 1999-03-31~1999-05-31 min -3%; 1999-09-30~1999-11-30 min -15%; 2010-07-31~2013-06-30 min -6%; 2022-02-28~2023-02-28 min -2%; 2023-07-31~2023-07-31 min -0%; 2023-09-30~2026-10-31 min -15%
+
+== GOLD_USD
+ win 5y: share of months spread<=0 54%, now -24%/yr | fwd5y spread: after neg -3% (n=218) vs pos -2%; corr(sp,fsp) +0.02; corr(trail REL, fwd REL) +0.02; fwd REL/yr after neg +0.6% vs pos +2.5%
+ win 10y: share of months spread<=0 33%, now -1%/yr | fwd5y spread: after neg -0% (n=106) vs pos -10%; corr(sp,fsp) -0.18; corr(trail REL, fwd REL) -0.07; fwd REL/yr after neg +4.0% vs pos -0.8%
+  neg spells (long win): 1990-01-31~1990-03-31 min -4%; 1990-05-31~1996-10-31 min -14%; 1996-12-31~1997-06-30 min -2%; 1999-10-31~1999-10-31 min -2%; 2010-11-30~2013-10-31 min -46%; 2018-01-31~2018-04-30 min -1%; 2021-08-31~2021-11-30 min -2%; 2022-02-28~2022-02-28 min -0%; 2022-09-30~2025-03-31 min -4%; 2025-06-30~2025-09-30 min -2%; 2025-11-30~2026-01-31 min -2%; 2026-07-31~2026-07-31 min -1%; 2026-10-31~2026-11-30 min -1%
+
+== DBC
+ win 5y: share of months spread<=0 32%, now +11%/yr | fwd5y spread: after neg +10% (n=123) vs pos +9%; corr(sp,fsp) -0.10; corr(trail REL, fwd REL) -0.37; fwd REL/yr after neg +1.1% vs pos +0.9%
+ win 10y: share of months spread<=0 7%, now +4%/yr | fwd5y spread: after neg +11% (n=26) vs pos +11%; corr(sp,fsp) -0.25; corr(trail REL, fwd REL) -0.45; fwd REL/yr after neg -0.6% vs pos +1.1%
+  neg spells (long win): 1999-03-31~1999-03-31 min -0%; 2018-11-30~2019-04-30 min -5%; 2019-06-30~2019-07-31 min -1%; 2019-11-30~2020-09-30 min -4%; 2020-11-30~2021-04-30 min -2%
+
+== ETH
+ win 1y: share of months spread<=0 10%, now +190%/yr | fwd1y spread: after neg +82% (n=10) vs pos +157%; corr(sp,fsp) +0.19; corr(trail REL, fwd REL) -0.13; fwd REL/yr after neg +3.4% vs pos +29.3%
+ win 2y: share of months spread<=0 2%, now +179%/yr | fwd1y spread: after neg +277% (n=2) vs pos +125%; corr(sp,fsp) -0.02; corr(trail REL, fwd REL) -0.58; fwd REL/yr after neg +76.2% vs pos +20.9%
+  neg spells (long win): 2024-06-30~2024-07-31 min -27%
+
+== BTC_KRW
+ win 1y: share of months spread<=0 16%, now +111%/yr | fwd1y spread: after neg +13% (n=16) vs pos +95%; corr(sp,fsp) +0.14; corr(trail REL, fwd REL) -0.02; fwd REL/yr after neg -18.8% vs pos +17.6%
+ win 2y: share of months spread<=0 9%, now +91%/yr | fwd1y spread: after neg +66% (n=8) vs pos +70%; corr(sp,fsp) -0.03; corr(trail REL, fwd REL) -0.32; fwd REL/yr after neg +0.6% vs pos +10.9%
+  neg spells (long win): 2023-09-30~2023-09-30 min -0%; 2024-01-31~2024-01-31 min -21%; 2024-06-30~2024-09-30 min -34%; 2024-12-31~2025-01-31 min -21%
+
+== BTC_USD
+ win 1y: share of months spread<=0 44%, now +115%/yr | fwd1y spread: after neg +12% (n=51) vs pos +45%; corr(sp,fsp) +0.22; corr(trail REL, fwd REL) -0.10; fwd REL/yr after neg -6.8% vs pos +2.1%
+ win 2y: share of months spread<=0 33%, now +39%/yr | fwd1y spread: after neg -1% (n=33) vs pos +53%; corr(sp,fsp) +0.25; corr(trail REL, fwd REL) -0.28; fwd REL/yr after neg -4.3% vs pos +3.7%
+  neg spells (long win): 2016-10-31~2016-10-31 min -27%; 2017-01-31~2017-04-30 min -45%; 2017-08-31~2017-12-31 min -65%; 2023-05-31~2023-05-31 min -8%; 2023-08-31~2023-10-31 min -4%; 2024-01-31~2024-01-31 min -17%; 2024-06-30~2026-07-31 min -55%

@@ -1,0 +1,61 @@
+
+== TQQQ  A: 5y filter/hold worst -90% (1999-06-24), 5th pct -83%, now +81%
+   C: longest whipsaw streak 19 (cost -92%), costliest streak -92%; current streak 5 (-45%)
+   B: B&H DD > 50% episodes (peak, trough, B&H DD, filter DD, ratio):
+      1987-10-05 -> 1990-10-11: -84% vs -53%  ratio 0.63
+      1992-01-15 -> 1992-08-24: -52% vs -49%  ratio 0.93
+      1997-08-06 -> 1997-12-24: -52% vs -50%  ratio 0.97
+      1998-07-20 -> 1998-10-08: -62% vs -57%  ratio 0.92
+      2000-03-27 -> (open): -100% vs -74%  ratio 0.74
+
+== GOLD_KRW  A: 10y filter/hold worst -29% (2025-11-30), 5th pct -21%, now -11%
+   C: longest whipsaw streak 1 (cost -15%), costliest streak -17%; current streak 1 (-17%)
+   B: B&H DD > 20% episodes (peak, trough, B&H DD, filter DD, ratio):
+      1983-02-28 -> 1985-02-28: -32% vs -18%  ratio 0.55
+      1987-12-31 -> 1989-09-30: -37% vs -13%  ratio 0.36
+      1998-01-31 -> 1999-07-31: -38% vs -28%  ratio 0.74
+      2011-09-30 -> 2015-11-30: -37% vs -21%  ratio 0.57
+      2026-02-28 -> (open): -29% vs -25%  ratio 0.84
+
+== GOLD_USD  A: 10y filter/hold worst -35% (2025-12-31), 5th pct -25%, now -26%
+   C: longest whipsaw streak 2 (cost -25%), costliest streak -25%; current streak 2 (-25%)
+   B: B&H DD > 20% episodes (peak, trough, B&H DD, filter DD, ratio):
+      1973-06-30 -> 1973-11-30: -21% vs -21%  ratio 1.00
+      1974-12-31 -> 1976-08-31: -40% vs -22%  ratio 0.56
+      1980-01-31 -> 1999-07-31: -62% vs -24%  ratio 0.39
+      2008-03-31 -> 2008-11-30: -21% vs -21%  ratio 1.00
+      2011-09-30 -> 2015-12-31: -39% vs -20%  ratio 0.52
+      2026-02-28 -> (open): -24% vs -24%  ratio 1.00
+
+== DBC  A: 10y filter/hold worst -24% (2019-02-28), 5th pct -15%, now -14%
+   C: longest whipsaw streak 2 (cost -17%), costliest streak -17%; current streak 0 (+0%)
+   B: B&H DD > 25% episodes (peak, trough, B&H DD, filter DD, ratio):
+      1990-09-30 -> 1993-12-31: -26% vs -21%  ratio 0.80
+      1996-11-30 -> 1999-02-28: -28% vs -13%  ratio 0.45
+      2000-11-30 -> 2002-01-31: -28% vs -12%  ratio 0.44
+      2008-06-30 -> 2015-12-31: -56% vs -33%  ratio 0.59
+
+== ETH  A: 2y filter/hold worst -46% (2024-06-18), 5th pct -23%, now +327%
+   C: longest whipsaw streak 6 (cost -33%), costliest streak -36%; current streak 0 (+0%)
+   B: B&H DD > 50% episodes (peak, trough, B&H DD, filter DD, ratio):
+      2018-01-09 -> 2018-12-15: -96% vs -40%  ratio 0.41
+      2021-05-11 -> 2021-07-20: -59% vs -35%  ratio 0.59
+      2021-11-08 -> 2022-06-18: -77% vs -36%  ratio 0.46
+      2025-10-06 -> (open): -73% vs -36%  ratio 0.50
+
+== BTC_KRW  A: 2y filter/hold worst -50% (2024-06-18), 5th pct -41%, now +132%
+   C: longest whipsaw streak 7 (cost -40%), costliest streak -40%; current streak 0 (+0%)
+   B: B&H DD > 50% episodes (peak, trough, B&H DD, filter DD, ratio):
+      2018-01-05 -> 2018-12-15: -87% vs -49%  ratio 0.57
+      2021-04-13 -> 2021-07-20: -56% vs -16%  ratio 0.28
+      2021-11-08 -> 2022-12-28: -74% vs -49%  ratio 0.66
+      2025-10-08 -> (open): -67% vs -25%  ratio 0.38
+
+== BTC_USD  A: 2y filter/hold worst -68% (2018-01-08), 5th pct -51%, now +78%
+   C: longest whipsaw streak 11 (cost -53%), costliest streak -65%; current streak 0 (+0%)
+   B: B&H DD > 50% episodes (peak, trough, B&H DD, filter DD, ratio):
+      2014-11-12 -> 2015-01-14: -58% vs -17%  ratio 0.30
+      2017-12-16 -> 2018-12-15: -83% vs -60%  ratio 0.72
+      2021-04-13 -> 2021-07-20: -53% vs -33%  ratio 0.63
+      2021-11-08 -> 2022-11-21: -77% vs -57%  ratio 0.74
+      2025-10-06 -> (open): -66% vs -32%  ratio 0.49
