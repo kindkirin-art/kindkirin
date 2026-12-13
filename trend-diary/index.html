@@ -118,6 +118,9 @@ input[type="range"] { width: 100%; margin: 0; height: 32px; accent-color: var(--
 
 .remind { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 2px; }
 .remind p:first-child { font-family: var(--display); font-size: 16px; font-weight: 700; line-height: 1.4; }
+.expect { border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.expect b { color: var(--warn); }
+/* 2026-12-13 P1 ver2 반박 결론: 기대치와 규칙 고정 문구 (아티팩트 "P1 모멘텀 ver2"의 반박 결론 절과 같은 숫자) */
 
 textarea {
   font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
@@ -169,6 +172,10 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
         <p class="muted">추세가 돌아오면 규칙이 다시 사 줍니다. 그 사이 놓치는 구간은 큰 하락을 피한 값입니다.</p>
       </div>
       <div class="pos" id="pos"></div>
+      <div class="expect" id="expect">
+        <p><b>기대치는 연 19%, 낙폭 -25% 안팎</b></p>
+        <p class="muted">백테스트의 연 36%·낙폭 -15%는 2020~21년 강세장이 들어간 숫자입니다. 1999년부터 보면 연 19%, 최대 낙폭 -24%, 최악의 1년 -15%이고, 실제로는 신호 다음 날 사서 조금 더 깎입니다. -25%까지의 낙폭과 연속 손실은 정상입니다. 2027년 말까지 규칙을 바꾸지 않고, 손실 직후에는 특히 손대지 않습니다.</p>
+      </div>
     </div>
 
     <div class="q">
